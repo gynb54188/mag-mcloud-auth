@@ -1,5 +1,22 @@
 # Changelog
 
+## 1.1.0
+
+**网页版短信登录链路完整打通（纯 Node，无浏览器）。**
+
+- 新增 `lib/web-login.mjs`，复刻 yun.139.com/w 的加密握手：
+  1. `POST /orchestration/auth-rebuild/key/v1.0/getRsaPublicKey`（需 `mcloud-sign`）→ 1024 位 RSA 公钥
+  2. `AESKey` = 16 位随机串；`SECRET = RSA_PKCS1(AESKey, pub)`
+  3. 每个请求带 `mcloud-sign: "<时间>,<16位随机>,<签名>"`，签名为
+     `md5( md5(base64(sortedJson)) + md5(ts + ":" + random) )`（已用真实样本对拍通过）
+  4. `POST /user/verfycode {account,type:2}` → 滑块；`puzzleLeft` 用
+     AES-128-CBC(key `CREATPUZZLE03F9A`, iv=前缀) 解出偏移
+  5. `POST /user/sms/getSmsCode {account,reqType:"3",mode:0,random,puzzleVerfycode}`
+  6. `POST /user/sms/checkSmsCode {phoneNumber,reqType:"3",random,secinfo:<验证码>}`
+- 面板内短信登录优先走这条，失败再退回 AAS tellin
+- 实测：握手/签名/滑块/发短信全通（今日额度用尽返回 200059508），验证码字段名已确认（错码返回 9441）
+
+
 ## 1.0.0
 
 **登录方式重排，无需 root 也能用。**
