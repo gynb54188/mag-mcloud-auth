@@ -1,5 +1,16 @@
 # Changelog
 
+## 1.3.1
+
+**修「the sign-in failed」**：magpie 的 `credentialOf()` 第一行就是
+`if (!r || r.type !== "success") throw new Error("the sign-in failed")`。
+`type:"api"` 的 `authorize` 也必须返回 `{type:"success", key:...}`，之前返回 `{type:"api", ...}`
+被当成失败——所以粘贴 cookie 明明解析成功却一直报错。
+
+- `authorize` 返回改为 `{ type: "success", key: JSON.stringify(cred), metadata }`
+- 用 magpie 的完整凭据往返（authorize → access → authOfValue → loader → chat）实测通过
+
+
 ## 1.3.0
 
 - 短信登录**不再跳转任何网页**：`authorize` 返回 `url: ""`，只在面板内填验证码
