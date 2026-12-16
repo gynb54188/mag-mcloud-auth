@@ -1,5 +1,17 @@
 # Changelog
 
+## 1.0.0
+
+**登录方式重排，无需 root 也能用。**
+
+- 新增首选「浏览器登录（手机号 + 短信验证码）」：`lib/browser-login.mjs`
+  - 开本机 Chrome/Edge（CDP `--remote-debugging-port`），用户在窗口里正常登录移动云
+  - 轮询 `Storage.getCookies` 收割 `yun.139.com` 的 `authorization` cookie（即 `Basic mobile:<手机号>:<token>`）
+  - 不需要 root、不需要 adb、不需要抓包；实测能起浏览器、连 CDP、读 cookie、超时清理
+- 「从已登录的 App 自动读取」标注为需 root
+- 保留手动填 Basic token
+
+
 ## 0.9.1
 
 - 短信登录若拿不到票据（`verifyDyncPasswd` 只校验码，token 在后续 `commonLogin`），
