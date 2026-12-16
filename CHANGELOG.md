@@ -1,5 +1,16 @@
 # Changelog
 
+## 1.3.0
+
+- 短信登录**不再跳转任何网页**：`authorize` 返回 `url: ""`，只在面板内填验证码
+- 「粘贴 cookie」方法**去掉手机号输入**（`prompts` 只剩 `credential`），手机号自动识别：
+  - 从 Basic 串里解（`mobile:<手机号>:<token>`）
+  - 从 cookie 的 `phn` 字段（base64）解
+  - 从文本里任意 11 位手机号兜底
+- 解析支持：整段 cookie、url 编码的 cookie、DevTools 表格行（Tab 分隔）、只粘 base64 段、App token
+- 实测：只粘 cookie（不给手机号）→ 登录成功 → chat 200
+
+
 ## 1.2.0
 
 **登录方式精简为两条，去掉 CDP 浏览器与 root 依赖。**
