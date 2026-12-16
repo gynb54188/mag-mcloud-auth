@@ -177,7 +177,8 @@ export function makePlugin() {
               if (u.ok && u.userDomainId) cred.userId = u.userDomainId
               const k = await fetchLlmKey(cred)
               if (!k.ok) throw new Error(`凭据无效：${k.message || "无法换取 AI key"}`)
-              return { type: "api", key: JSON.stringify(cred), metadata: { name: REALM, phone: parsed.phone } }
+              // magpie 的 credentialOf 要求 type === "success"（"api" 会被当成失败）
+              return { type: "success", key: JSON.stringify(cred), metadata: { name: REALM, phone: parsed.phone } }
             },
           },
         ],
