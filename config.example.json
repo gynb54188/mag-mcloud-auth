@@ -1,4 +1,4 @@
-﻿{
+{
   "authorization": "Basic <base64(mobile:<phone>:<fasdk_token>)>",
   "deviceId": "<deviceId from app x-yun-client-info>",
   "userId": "<userDomainId>",
