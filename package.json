@@ -1,19 +1,24 @@
 ﻿{
-  "name": "mcloud-ai-proxy",
+  "name": "opencode-mcloud-auth",
   "version": "0.1.0",
-  "description": "OpenAI-compatible local proxy for the China Mobile Cloud Disk (中国移动云盘) AI assistant (ai.yun.139.com), plus daily sign-in (AI豆) and quota helpers",
+  "description": "OpenCode provider plugin for China Mobile Cloud Disk (mCloud) AI assistant (AI空间 / 云盘智能体): registers the mCloud AI models and serves chat through the app account's Basic token",
   "type": "module",
-  "main": "mcloud-ai-proxy.mjs",
-  "bin": {
-    "mcloud-ai-proxy": "mcloud-ai-proxy.mjs"
-  },
-  "scripts": {
-    "start": "node mcloud-ai-proxy.mjs",
-    "token": "node refresh-token.cjs",
-    "signin": "node signin.cjs",
-    "quota": "node query-points.cjs"
-  },
-  "engines": { "node": ">=22" },
-  "keywords": ["mcloud", "ai", "openai-compatible", "opencode", "proxy", "139"],
+  "main": "./opencode.mjs",
+  "exports": { ".": "./opencode2.mjs" },
+  "files": [
+    "index.mjs",
+    "opencode.mjs",
+    "opencode2.mjs",
+    "models.json",
+    "config.example.json",
+    "signin-ctx.example.json",
+    "mcloud-ai-proxy.mjs",
+    "refresh-token.cjs",
+    "signin.cjs",
+    "query-points.cjs",
+    "README.md"
+  ],
+  "keywords": ["opencode", "opencode-plugin", "magpie", "mcloud", "139", "china-mobile", "ai"],
+  "engines": { "node": ">=20" },
   "license": "MIT"
 }
