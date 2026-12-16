@@ -1,5 +1,17 @@
 # Changelog
 
+## 1.8.0
+
+- **改成半开源**：`lib/` 下的明文协议模块（captcha / aas-login / web-login / cookie-parse /
+  mcloud-api / quota / user-info / icon）编译成单文件后用 AES-256-GCM 加密，存为
+  `lib/core.enc`；运行时由 `lib/core.mjs` 解密加载。仓库和 npm 包里只有 `core.mjs` + `core.enc`，
+  明文源码移到 `private/`（已加进 `.gitignore`）。
+- 插件骨架仍然明文：`index.mjs` 的 config / provider / auth 接线、`models.json` 都可以直接改。
+- 额度面板去掉「倍率最低的 5 个模型」那一行，只留 AI tokens 用量与剩余；
+  倍率仍在模型名里（`qwen3.8-Flash（×0.12）`）。
+- README 首页简介重写，去掉 AI 腔。
+
+
 ## 1.7.0
 
 - 加插件图标：`lib/icon.mjs` 导出 `auth.icon`（SVG data URI，834 字节）
