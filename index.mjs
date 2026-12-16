@@ -260,19 +260,6 @@ export function makePlugin() {
           const tokens = await fetchAiTokens(cred.authorization)
           const usage = buildUsage(tokens, { name: masked })
           if (masked && !usage.user) usage.user = masked
-          // 附一张倍率表，直接看出哪个最省
-          const key = await llmKeyOf(cred).catch(() => null)
-          const models = (key && key.ok && key.models) || cachedModels() || FALLBACK_MODELS
-          if (Array.isArray(models) && models.length) {
-            const top = sortByRatio(models).slice(0, 5)
-            usage.windows.push({
-              name: "倍率最低的 5 个模型",
-              used: 0,
-              text: true,
-              aside: true,
-              display: top.map((m) => `${m.modelName} ${ratioLabel(m)}`).join(" · "),
-            })
-          }
           return usage
         },
 
