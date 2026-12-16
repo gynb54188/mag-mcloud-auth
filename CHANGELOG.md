@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.6.0
+
+- 登录后自动补 `userDomainId`：`user/getUser`（同一 Basic token）→ `userDomainId`，
+  再 `ai.yun.139.com/api/outer/assistant/config/get` 校验
+- `verifyCred` 遇到 `10030317 userId 不一致` 会自动用 token 反查并重试，不再报「登录成功但 AI 校验失败」
+- 实测：空/错误 userId 的凭据现在能通过校验并正常聊天；错误 token 返回「令牌失效，请重新登录」
+
 ## 0.5.0
 
 - 登录链路换成 App 真正用的 AAS tellin 通道（`aas.caiyun.feixin.10086.cn/tellin`）：
