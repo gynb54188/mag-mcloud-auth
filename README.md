@@ -1,4 +1,4 @@
-﻿# opencode-mcloud-auth
+# opencode-mcloud-auth
 
 **OpenCode provider plugin** for the China Mobile Cloud Disk（中国移动云盘）AI assistant
 （AI 空间 / 云盘智能体 / MClaw，域名 `ai.yun.139.com`）。
