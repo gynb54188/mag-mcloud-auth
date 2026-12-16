@@ -77,11 +77,11 @@ CHANGELOG.md
 
 ## 🔐 登录（手机号 + 短信验证码，不抓包）
 
-在 OpenCode / Magpie 的「供应商」里选中 **移动云盘 AI**，点登录：
+在 OpenCode / Magpie 的「供应商」里选中 **移动云盘 AI**，点登录（`oauth` 类型，和 Trae 的浏览器登录同型，宿主要等浏览器回调）：
 
 1. 插件自动在 `127.0.0.1` 起一个登录页并打开浏览器
 2. 输入手机号 → 发送验证码（滑块由 `puzzleLeft` 解密后自动对齐，无需拖动）
-3. 填短信验证码 → 插件用 `sms/checkSmsCode` 拿 token，做一次
+3. 填短信验证码 → 插件用 `sms/checkSmsCode`（明文 JSON，能拿到可读错误）拿 token，做一次
    `ai.yun.139.com/api/outer/assistant/config/get` 校验
 4. 校验通过才写入 OpenCode auth / `mcloud.json`
 
