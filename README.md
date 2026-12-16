@@ -1,14 +1,26 @@
 # mag-mcloud-auth
 
-[![npm](https://img.shields.io/badge/npm-opencode--mcloud--auth-cb3837?logo=npm&logoColor=fff)](https://www.npmjs.com/package/mag-mcloud-auth)
+[![npm](https://img.shields.io/badge/npm-mag--mcloud--auth-cb3837?logo=npm&logoColor=fff)](https://www.npmjs.com/package/mag-mcloud-auth)
 [![node](https://img.shields.io/badge/node-%E2%89%A520-339933?logo=node.js&logoColor=fff)](https://nodejs.org)
 [![license](https://img.shields.io/badge/license-MIT-3da639)](LICENSE)
-[![opencode](https://img.shields.io/badge/opencode-plugin-7c3aed)](https://opencode.ai)
-[![magpie](https://img.shields.io/badge/magpie-community-8b5cf6)](https://github.com/magpie-community/plugins)
+[![magpie](https://img.shields.io/badge/magpie-plugin-8b5cf6)](https://github.com/gynb54188/mag-mcloud-auth)
 
-> **OpenCode provider plugin** for 中国移动云盘（mCloud）AI 助手 —— AI 空间 / 云盘智能体 / MClaw。
-> 注册 28 个云盘 AI 模型，把 OpenCode 的 chat 请求翻译成云盘 AI 的 WebSocket 协议。
-> 附带：**短信验证码登录（滑块验证码自动解）**、每日 AI豆 签到、AI token 额度查询。
+把中国移动云盘的 AI 助手接成 magpie / OpenCode 的供应商。登录一次，11 个模型就能在会话里直接选。
+
+模型名后面直接标着倍率（`qwen3.8-Flash（×0.12）`、`GLM-5.2（×8.9）`），挑哪个省一眼就看出来。面板上还有本月 AI tokens 的用量和剩余。
+
+## 登录
+
+两种都行，都不用 root：
+
+- **手机号 + 短信验证码** —— 面板里输手机号，收到码填进去就完事
+- **粘贴 cookie** —— 从浏览器 F12 复制整段 cookie 丢进去，手机号会自动认出来
+
+登录成功后凭据存在 `~/.config/magpie/mcloud-cred.json`，之后再弹窗留空点登录就能复用，不用重复粘贴。
+
+## 关于源码
+
+这个仓库是半开源的：插件骨架（`index.mjs`、`models.json`、hooks 接线）明文可读，接口协议和加解密部分编译后加密放在 `lib/core.enc`，运行时解密加载。想改接线逻辑直接改 `index.mjs` 就行。
 
 ---
 
