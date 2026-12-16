@@ -1,4 +1,4 @@
-﻿// OpenCode provider plugin: China Mobile Cloud Disk (mCloud) AI assistant
+// OpenCode provider plugin: China Mobile Cloud Disk (mCloud) AI assistant
 // (ai.yun.139.com) as an OpenAI-compatible provider, using the app account's
 // Basic token (mobile:<phone>:<fasdk_token>).
 //
