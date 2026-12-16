@@ -11,6 +11,7 @@ import { join } from "node:path"
 import { randomUUID } from "node:crypto"
 import { exec } from "node:child_process"
 import { sendCode, verifyCode } from "./lib/aas-login.mjs"
+import { verifyAiCred, fetchUserInfo } from "./lib/user-info.mjs"
 
 const ID = "mag-mcloud"
 const REALM = "移动云盘 AI"
@@ -176,32 +177,14 @@ const jsonResponse = (obj, status = 200) =>
 const verified = new Map()
 async function verifyCred(cred) {
   if (!cred || !cred.authorization) return false
-  const key = cred.authorization
+  const key = cred.authorization + "|" + (cred.userId || "")
   if (verified.has(key)) return verified.get(key)
-  const dev = cred.deviceId || ""
-  const clientInfo = `1||1|13.4.2|HUAWEI|DCO-AL00|${dev}||android 12|||||`
-  let ok = false
-  try {
-    const r = await fetch(`https://${HOST}/api/outer/assistant/config/get`, {
-      method: "POST",
-      headers: {
-        "content-type": "application/json",
-        authorization: cred.authorization,
-        "x-yun-api-version": "v1",
-        "x-yun-app-channel": "101",
-        "x-yun-client-info": clientInfo,
-      },
-      body: JSON.stringify({ userId: cred.userId || "", sourceChannel: "101" }),
-      signal: AbortSignal.timeout(15000),
-    })
-    const j = await r.json().catch(() => null)
-    ok = !!(j && (j.success === true || j.code === "0000"))
-  } catch {
-    ok = false
-  }
-  verified.set(key, ok)
-  return ok
+  const r = await verifyAiCred(cred)
+  if (r.ok && r.patched && r.userId) cred.userId = r.userId
+  verified.set(key, !!r.ok)
+  return !!r.ok
 }
+
 // ---- the OpenCode 1.x plugin -------------------------------------------
 export function makePlugin() {
   return async ({ client } = {}) => {
@@ -254,7 +237,12 @@ export function makePlugin() {
                   const r = await verifyCode(phone, String(code || "").trim())
                   if (!r.ok) return { type: "failed", error: r.message || "登录失败" }
                   const cred = r.cred
-                  if (!(await verifyCred(cred))) return { type: "failed", error: "登录成功但 AI 校验失败：短信登录 token 与云盘 AI 凭据不一致" }
+                  // token 到手后补 userDomainId（AI 的 config/get 需要它与 token 一致）
+                  const u = await fetchUserInfo(cred.authorization, cred.deviceId)
+                  if (u.ok && u.userDomainId) cred.userId = u.userDomainId
+                  const v = await verifyAiCred(cred)
+                  if (!v.ok) return { type: "failed", error: `AI 校验失败：${v.message || "未知"}` }
+                  if (v.userId) cred.userId = v.userId
                   return { type: "success", ...cred, access: JSON.stringify(cred), refresh: "", expires: 0, credential: cred, accountId: phone }
                 },
               }
