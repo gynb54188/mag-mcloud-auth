@@ -10,7 +10,7 @@ import { homedir } from "node:os"
 import { join } from "node:path"
 import { randomUUID } from "node:crypto"
 import { exec } from "node:child_process"
-import { sendSmsCode, verifySmsCode } from "./lib/sms-login.mjs"
+import { sendCode, verifyCode } from "./lib/aas-login.mjs"
 
 const ID = "mag-mcloud"
 const REALM = "移动云盘 AI"
@@ -244,14 +244,14 @@ export function makePlugin() {
             async authorize(inputs) {
               const phone = String(inputs?.phone || "").trim()
               if (!/^1\d{10}$/.test(phone)) throw new Error("手机号格式不正确")
-              const sent = await sendSmsCode(phone)
+              const sent = await sendCode(phone)
               if (!sent.ok) throw new Error(sent.message || "验证码发送失败")
               return {
                 url: "",
                 instructions: "验证码已发送，请在下方输入短信验证码。",
                 method: "code",
                 async callback(code) {
-                  const r = await verifySmsCode(phone, String(code || "").trim())
+                  const r = await verifyCode(phone, String(code || "").trim())
                   if (!r.ok) return { type: "failed", error: r.message || "登录失败" }
                   const cred = r.cred
                   if (!(await verifyCred(cred))) return { type: "failed", error: "登录成功但 AI 校验失败：短信登录 token 与云盘 AI 凭据不一致" }
