@@ -1,0 +1,11 @@
+{
+  "package": "mag-mcloud-auth",
+  "name": "移动云盘 AI",
+  "providers": [
+    "mag-mcloud"
+  ],
+  "summary": {
+    "en": "China Mobile Cloud Disk (mCloud 139) AI assistant as magpie models: in-panel phone + SMS login, 11 real models with tokenRatio in the name, real AI-token quota, OpenAI-compatible chat.",
+    "zh": "把中国移动云盘（mCloud 139）的 AI 助手接成 magpie 的模型：面板内手机号 + 短信验证码登录，11 个真实模型（名字带倍率），显示真实 AI tokens 额度，OpenAI 兼容对话。"
+  }
+}
