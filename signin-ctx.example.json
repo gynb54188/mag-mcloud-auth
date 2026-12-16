@@ -1,4 +1,4 @@
-﻿{
+{
   "authorization": "Basic <same as config.json>",
   "deviceId": "<same deviceId>",
   "cloudId": 550,
