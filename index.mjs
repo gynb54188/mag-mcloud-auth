@@ -12,14 +12,14 @@ import { homedir } from "node:os"
 import { join } from "node:path"
 import { sendCode, verifyCode } from "./lib/aas-login.mjs"
 import { openSession, sendSmsViaWeb, checkSmsViaWeb } from "./lib/web-login.mjs"
+import { parseCredential, basicOf } from "./lib/cookie-parse.mjs"
 import { fetchUserInfo, verifyAiCred } from "./lib/user-info.mjs"
 import { fetchLlmKey, chatOnce, chatStream, normalizeChat } from "./lib/mcloud-api.mjs"
-import { findDevice, readCredFromDevice } from "./lib/adb-token.mjs"
-import { browserLogin, phoneOfBasic } from "./lib/browser-login.mjs"
 
 const ID = "mag-mcloud"
 const REALM = "移动云盘 AI"
 const HOST = "ai.yun.139.com"
+const LOGIN_PAGE_URL = "https://yun.139.com/w/#/login"
 const FALLBACK_MODELS = JSON.parse(readFileSync(new URL("./models.json", import.meta.url), "utf8"))
 
 function modelsOf(list) {
@@ -108,41 +108,9 @@ export function makePlugin() {
         provider: ID,
         methods: [
           {
-            // 不需要 root、不需要抓包：开浏览器用手机号+短信登录，收割 cookie
+            // 面板内短信验证码：发码时可在手机上打开移动云登录页（同一账号），填码即完成
             type: "oauth",
-            label: "移动云盘 AI（浏览器登录，推荐｜无需 root）",
-            async authorize() {
-              const r = await browserLogin({ deadlineMs: 600000 })
-              try {
-                const cred = { authorization: r.authorization, deviceId: "", phone: phoneOfBasic(r.authorization) }
-                const u = await fetchUserInfo(cred.authorization, cred.deviceId)
-                if (u.ok && u.userDomainId) cred.userId = u.userDomainId
-                const k = await fetchLlmKey(cred)
-                if (!k.ok) throw new Error(`凭据无效：${k.message || "无法换取 llm key"}`)
-                return { type: "oauth", access: JSON.stringify(cred), refresh: "", expires: r.expiresMs || 0, credential: cred, accountId: cred.phone || REALM, metadata: { name: REALM } }
-              } finally {
-                await r.close()
-              }
-            },
-          },
-          {
-            // 已 root 的模拟器/真机：直接读 mmkv
-            type: "api",
-            label: "移动云盘 AI（读模拟器/真机 App 凭据，需 root）",
-            async authorize() {
-              const c = readCredFromDevice()
-              if (!c.ok) throw new Error(c.message || "读取设备凭据失败")
-              const cred = { authorization: c.authorization, deviceId: c.deviceId || "", phone: c.phone }
-              const u = await fetchUserInfo(cred.authorization, cred.deviceId)
-              if (u.ok && u.userDomainId) cred.userId = u.userDomainId
-              const k = await fetchLlmKey(cred)
-              if (!k.ok) throw new Error(`凭据无效：${k.message || "无法换取 llm key"}`)
-              return { type: "api", key: JSON.stringify(cred), metadata: { name: REALM, phone: c.phone } }
-            },
-          },
-          {
-            type: "oauth",
-            label: "移动云盘 AI（面板内短信验证码，实验性）",
+            label: "移动云盘 AI（手机号 + 短信验证码）",
             prompts: [
               {
                 type: "text",
@@ -154,7 +122,6 @@ export function makePlugin() {
             async authorize(inputs) {
               const phone = String(inputs?.phone || "").trim()
               if (!/^1\d{10}$/.test(phone)) throw new Error("手机号格式不正确")
-              // 走网页通道（RSA+AES 握手 + mcloud-sign），失败再退回 AAS tellin
               let session = null
               let sent
               try {
@@ -164,13 +131,13 @@ export function makePlugin() {
                 sent = { ok: false, message: String((e && e.message) || e) }
               }
               if (!sent.ok) {
-                const fallback = await sendCode(phone)
-                if (fallback.ok) sent = fallback
+                const fb = await sendCode(phone)
+                if (fb.ok) sent = fb
               }
               if (!sent.ok) throw new Error(sent.message || "验证码发送失败")
               return {
-                url: "",
-                instructions: "验证码已发送，请在下方输入短信验证码。",
+                url: LOGIN_PAGE_URL,
+                instructions: "验证码已发送。可在此页面或手机默认浏览器里完成登录，然后回来填验证码。",
                 method: "code",
                 async callback(code) {
                   const entered = String(code || "").trim()
@@ -178,64 +145,43 @@ export function makePlugin() {
                   if (session) {
                     const w = await checkSmsViaWeb(phone, entered, session)
                     if (w.ok && w.token) {
-                      const cred0 = {
-                        authorization: "Basic " + Buffer.from(`mobile:${phone}:${w.token}`).toString("base64"),
-                        deviceId: "",
-                        phone,
-                      }
-                      r = { ok: true, cred: cred0 }
+                      r = { ok: true, cred: { authorization: basicOf(phone, w.token), deviceId: "", phone } }
                     } else {
                       r = { ok: false, message: w.message }
                     }
                   }
                   if (!r.ok) r = await verifyCode(phone, entered)
-                  if (!r.ok) {
-                    // 短信校验通过但拿不到票据：自动回退到设备读取
-                    if (r.needAdb) {
-                      const c = readCredFromDevice()
-                      if (c.ok) {
-                        const cred = { authorization: c.authorization, deviceId: c.deviceId || "", phone: c.phone }
-                        const u = await fetchUserInfo(cred.authorization, cred.deviceId)
-                        if (u.ok && u.userDomainId) cred.userId = u.userDomainId
-                        const k = await fetchLlmKey(cred)
-                        if (k.ok) {
-                          return { type: "success", ...cred, access: JSON.stringify(cred), refresh: "", expires: 0, credential: cred, accountId: phone }
-                        }
-                      }
-                    }
-                    return { type: "failed", error: r.message || "登录失败" }
-                  }
+                  if (!r.ok) return { type: "failed", error: r.message || "登录失败" }
                   const cred = r.cred
                   const u = await fetchUserInfo(cred.authorization, cred.deviceId)
                   if (u.ok && u.userDomainId) cred.userId = u.userDomainId
-                  const v = await verifyAiCred(cred)
-                  if (!v.ok) return { type: "failed", error: `AI 校验失败：${v.message || "未知"}` }
-                  if (v.userId) cred.userId = v.userId
+                  const k = await fetchLlmKey(cred)
+                  if (!k.ok) return { type: "failed", error: `凭据无效：${k.message || "无法换取 AI key"}` }
                   return { type: "success", ...cred, access: JSON.stringify(cred), refresh: "", expires: 0, credential: cred, accountId: phone }
                 },
               }
             },
           },
           {
+            // 粘贴 cookie / Basic：自动解析，不需要抓包工具
             type: "api",
-            label: "移动云盘 AI（手动粘贴 Basic token）",
+            label: "移动云盘 AI（粘贴 cookie 或 Basic 凭据）",
             prompts: [
-              { type: "text", key: "authorization", message: "authorization（Basic ...）" },
-              { type: "text", key: "deviceId", message: "deviceId" },
+              { type: "text", key: "credential", message: "粘贴浏览器 cookie（含 authorization=）或 Basic 凭据" },
+              { type: "text", key: "phone", message: "手机号（粘贴裸 token 时必填，其余可留空）" },
             ],
             async authorize(input) {
-              const cred = credOfAuth(input)
-              if (!cred) throw new Error("请填写 authorization 与 deviceId")
+              const parsed = parseCredential(input?.credential, input?.phone)
+              if (!parsed.ok) throw new Error(parsed.message || "凭据格式不正确")
+              const cred = { authorization: parsed.authorization, deviceId: "", phone: parsed.phone }
               const u = await fetchUserInfo(cred.authorization, cred.deviceId)
               if (u.ok && u.userDomainId) cred.userId = u.userDomainId
-              const v = await verifyAiCred(cred)
-              if (!v.ok) throw new Error(`校验失败：${v.message || "未知"}`)
-              if (v.userId) cred.userId = v.userId
-              return { type: "api", key: JSON.stringify(cred), metadata: { name: REALM } }
+              const k = await fetchLlmKey(cred)
+              if (!k.ok) throw new Error(`凭据无效：${k.message || "无法换取 AI key"}`)
+              return { type: "api", key: JSON.stringify(cred), metadata: { name: REALM, phone: parsed.phone } }
             },
           },
         ],
-
         async loader(getAuth) {
           const cred = credOfAuth(await getAuth()) ?? readConfigFile()
           if (!cred || !cred.authorization) return {}
