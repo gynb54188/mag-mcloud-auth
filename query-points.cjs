@@ -1,4 +1,4 @@
-﻿// Query mCloud AI token quota / monthly consumption / sign-in status
+// Query mCloud AI token quota / monthly consumption / sign-in status
 const fs = require('fs'), path = require('path')
 const cfg = JSON.parse(fs.readFileSync(path.join(__dirname, 'config.json'), 'utf8'))
 const base = {
