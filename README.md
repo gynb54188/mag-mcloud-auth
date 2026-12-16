@@ -1,76 +1,104 @@
 # opencode-mcloud-auth
 
-**OpenCode provider plugin** for the China Mobile Cloud Disk（中国移动云盘）AI assistant
-（AI 空间 / 云盘智能体 / MClaw，域名 `ai.yun.139.com`）。
+[![npm](https://img.shields.io/badge/npm-opencode--mcloud--auth-cb3837?logo=npm&logoColor=fff)](https://www.npmjs.com/package/opencode-mcloud-auth)
+[![node](https://img.shields.io/badge/node-%E2%89%A520-339933?logo=node.js&logoColor=fff)](https://nodejs.org)
+[![license](https://img.shields.io/badge/license-MIT-3da639)](LICENSE)
+[![opencode](https://img.shields.io/badge/opencode-plugin-7c3aed)](https://opencode.ai)
+[![magpie](https://img.shields.io/badge/magpie-community-8b5cf6)](https://github.com/magpie-community/plugins)
 
-插件注册一个 OpenAI 兼容 provider `mcloud`，列出云盘 AI 的模型（九天大模型、DeepSeek-V4.1-Flash、Qwen、GLM、Kimi、MiniMax…共 28 个），
-并把 OpenCode 的每次 chat 请求翻译成云盘 AI 的 WebSocket 协议（`wss://ai.yun.139.com/ws/agent/chat`），
-用 App 账号的 `Authorization: Basic base64("mobile:<手机号>:<fasdk_token>")` 鉴权。
+> **OpenCode provider plugin** for 中国移动云盘（mCloud）AI 助手 —— AI 空间 / 云盘智能体 / MClaw。
+> 注册 28 个云盘 AI 模型，把 OpenCode 的 chat 请求翻译成云盘 AI 的 WebSocket 协议。
+> 附带：**短信验证码登录（滑块验证码自动解）**、每日 AI豆 签到、AI token 额度查询。
 
-- 纯 ESM，无第三方依赖（Node ≥ 20 / Bun，使用内置 `WebSocket` / `ReadableStream`）
-- 同时兼容 OpenCode 1.x（`opencode.mjs` 导出插件函数）与 2.x（`opencode2.mjs` 适配）
+---
 
-## 安装
+## ✨ 特性
+
+| | |
+|---|---|
+| **Provider 插件** | `mcloud`，OpenAI 兼容 `fetch`，支持流式（SSE） |
+| **28 个模型** | 九天大模型、DeepSeek-V4.1-Flash、Qwen3.8-Max、GLM-5.3、Kimi-K3、MiniMax-M3 … |
+| **短信登录** | `login.mjs` 起本地登录页：手机号 → 滑块（`puzzleLeft` 自动解）→ 短信码 → `mcloud.json` |
+| **免抓包** | 登录后可完全脱离 App；也可用 `refresh-token.cjs` 从已登录 App 的 mmkv 取 token |
+| **签到 / 额度** | `signin.cjs`（AI豆）、`query-points.cjs`（50 万 AI tokens 权益与月消耗） |
+| **双版本兼容** | `opencode.mjs`（1.x / magpie host）＋ `opencode2.mjs`（2.x 适配） |
+
+---
+
+## 🚀 快速开始
 
 ```bash
+# 1) 登录（起本地网页，手机号 + 短信验证码）
+node login.mjs           # http://127.0.0.1:8799
+
+# 2) 装进 OpenCode
 npm i -g opencode-mcloud-auth
-# 或在 opencode 的 config 里：
-# { "plugin": ["opencode-mcloud-auth"] }
+#   或 opencode 配置： { "plugin": ["opencode-mcloud-auth"] }
 ```
 
-插件入口：
+登录成功后凭据写到 `mcloud.json`（`authorization` / `deviceId` / `userId`），插件 `auth.loader` 直接读取；
+也可以放到 `~/.config/opencode/mcloud.json`（Windows：`%APPDATA%\opencode\mcloud.json`）。
 
-- `main`: `opencode.mjs` → `export { McloudAuthPlugin }`（OpenCode 1.x / magpie host）
-- `exports["."]`: `opencode2.mjs` → OpenCode 2.x 的 `{id, setup}` 适配层
+---
 
-## 凭据
+## 🧩 插件结构
 
-两种方式任选：
-
-1. **配置文件**（推荐）：`~/.config/opencode/mcloud.json`（Windows：`%APPDATA%\opencode\mcloud.json`）
-
-```json
-{
-  "authorization": "Basic <base64(mobile:<手机号>:<fasdk_token>)>",
-  "deviceId": "<App 的 deviceId>",
-  "userId": "<userDomainId>"
-}
+```text
+package.json        name=opencode-mcloud-auth   main=./opencode.mjs   exports["."]=./opencode2.mjs
+opencode.mjs        export { McloudAuthPlugin }
+index.mjs           插件本体：config / provider / auth 三个钩子 + loader -> { baseURL, apiKey, fetch }
+opencode2.mjs       OpenCode 2.x 适配层（来自 magpie-community/plugins，MIT）
+login.mjs           本地登录页（滑块自动解 + 短信验证码）
+lib/captcha.mjs     verfycode / sms/getSmsCode / sms/checkSmsCode 与 AES 细节
+docs/LOGIN.md       滑块与短信登录协议
+models.json         28 个模型（code / 名称 / 上下文长度）
+CHANGELOG.md
 ```
 
-2. **插件 auth**：在 OpenCode 的 provider 登录里选 “mCloud account (Basic token)”，
-   填入 `authorization` 与 `deviceId`（会存进 OpenCode 的 auth 存储）。
-
-`fasdk_token` 在 App 私有目录的 mmkv 里（`/data/data/com.chinamobile.mcloud/files/mmkv/com.chinamobile.mcloud`，
-key `fasdk_token`）；仓库里的 `refresh-token.cjs` 可以通过 adb 自动读出来并写入 `config.json`。
-
-## 模型
-
-`models.json` 是从 `POST https://ai.yun.139.com/api/outer/assistant/config/get` 抓到的 28 个模型
-（code / 名称 / 上下文长度）。`model` 字段可以填 code（`jiutian`、`huoshan_deepseek_v4_1_flash`…）
-或中文名（`DeepSeek-V4.1-Flash`）。
-
-## 工作方式（插件钩子）
+### 钩子
 
 ```js
 {
-  config(config)                 // 写入 config.provider.mcloud（npm: @ai-sdk/openai-compatible, api, models）
-  provider: { id, models() }     // 模型列表
+  config(config)              // 注册 config.provider.mcloud（npm=@ai-sdk/openai-compatible + models）
+  provider: { id, models() }  // 模型列表
   auth: {
     provider,
     methods: [{ type: "api", label, prompts }],
-    loader(getAuth)              // → { baseURL, apiKey, fetch }
+    loader(getAuth)           // -> { baseURL: "https://ai.yun.139.com/v1", apiKey, fetch }
   }
 }
 ```
 
-`fetch` 负责：
+`fetch` 负责 `GET /v1/models` 与 `POST /v1/chat/completions`：建
+`wss://ai.yun.139.com/ws/agent/chat`、发 `chat.send`，把 `deltaContent.content`
+转成 SSE `chat.completion.chunk`，`lifecycle.final` 后补 `data: [DONE]`。
 
-- `GET …/v1/models` → 模型列表
-- `POST …/v1/chat/completions` → 建 WebSocket、发 `chat.send`，把
-  `payload.stream=assistant / blocks[].deltaContent.content` 转成 SSE `chat.completion.chunk`，
-  `lifecycle.final` 收尾并补 `data: [DONE]`；非流式则返回完整 `chat.completion`
+---
 
-### 上游协议（逆向记录）
+## 🔐 登录（滑块 + 短信验证码）
+
+```bash
+node login.mjs
+# 浏览器打开 http://127.0.0.1:8799
+# 输入手机号 → 发送验证码（滑块由 puzzleLeft 解密后自动对齐）→ 填短信码 → 保存
+```
+
+滑块协议（实测）：
+
+- `POST https://user-njs.yun.139.com/user/verfycode` `{"account":"<手机号>","type":2}`
+- 返回 `picture` / `puzzle` / `picWidth` / `puzzleLeft`
+- `puzzleLeft` = `base64(iv(16B) || AES-128-CBC(String(offset), key="CREATPUZZLE03F9A", iv))` → 解出正确偏移
+- `POST /user/sms/getSmsCode`（明文 body，带 `puzzleVerfycode`）→ `{"success":true,"code":"0000"}`
+- `POST /user/sms/checkSmsCode` → `data.token`
+
+详见 [`docs/LOGIN.md`](docs/LOGIN.md)。
+
+> 说明：短信登录返回的 `token` 与 App 的 `fasdk_token` 是否等价仍在验证；不一致时用
+> `node refresh-token.cjs` 从已登录 App 的 mmkv 取 `fasdk_token`。
+
+---
+
+## 📡 上游协议
 
 ```
 wss://ai.yun.139.com/ws/agent/chat?sourceChannel=101&token=<urlencode(Basic ...)>&deviceId=<deviceId>
@@ -87,26 +115,31 @@ wss://ai.yun.139.com/ws/agent/chat?sourceChannel=101&token=<urlencode(Basic ...)
 回包 `{"type":"res","event":"agent","payload":{...}}`：
 
 - `stream=assistant`：`phase=update` → `blocks[].deltaContent.content`；`phase=final` → `blocks[].fullContent`
-- `stream=lifecycle` 且 `phase=final` → 本轮结束
+- `stream=lifecycle` + `phase=final` → 本轮结束
 
-## 附带命令行工具（非插件功能）
+---
+
+## 🧰 附带 CLI
 
 | 文件 | 作用 |
 |---|---|
-| `mcloud-ai-proxy.mjs` | 独立本地反代（`/v1/models`、`/v1/chat/completions`），适合不用 OpenCode 的场合 |
-| `refresh-token.cjs` | adb 读取 App mmkv 的 `fasdk_token`，刷新 `config.json` |
-| `signin.cjs` | 云朵中心每日签到（AI豆），需要 `signin-ctx.json`（H5 会话） |
+| `login.mjs` | 本地登录页（滑块自动解 + 短信验证码），产出 `mcloud.json` |
+| `refresh-token.cjs` | adb 读 App mmkv 的 `fasdk_token`，刷新 `config.json` |
+| `mcloud-ai-proxy.mjs` | 独立 OpenAI 兼容反代（不用 OpenCode 时） |
+| `signin.cjs` | 云朵中心每日签到（AI豆），需要 `signin-ctx.json` |
 | `query-points.cjs` | AI token 权益（50 万 aitokens）与本月消耗 |
 
-先 `cp config.example.json config.json` 再跑这些脚本。
+先 `cp config.example.json config.json`。
 
-## 已知限制
+---
+
+## ⚠️ 已知限制
 
 - 多轮 `messages` 会被拍平成一条文本（系统指令 + 对话历史）发送，不复用服务端 `sessionId`
-- 未实现 tools/function-calling
+- 未实现 tools / function-calling
 - 签到依赖 H5 会话，过期需重抓 `signin-ctx.json`
+- 短信登录的 `token` 与 `fasdk_token` 等价性待验证
 
-## 致谢 / License
+## 📄 License
 
-MIT。`opencode2.mjs` 是 OpenCode 2.x 的适配层，来自
-[magpie-community/plugins](https://github.com/magpie-community/plugins)（MIT），按原样随包分发。
+MIT。`opencode2.mjs` 来自 [magpie-community/plugins](https://github.com/magpie-community/plugins)（MIT），按原样分发。
