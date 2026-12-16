@@ -10,8 +10,8 @@ import { homedir } from "node:os"
 import { join } from "node:path"
 import { randomUUID } from "node:crypto"
 
-const ID = "mcloud"
-const REALM = "mCloud AI"
+const ID = "mag-mcloud"
+const REALM = "移动云盘 AI"
 const HOST = "ai.yun.139.com"
 const MODELS = JSON.parse(readFileSync(new URL("./models.json", import.meta.url), "utf8"))
 
@@ -168,6 +168,38 @@ function chatWS(cred, prompt, modelCode, onDelta) {
 const jsonResponse = (obj, status = 200) =>
   new Response(JSON.stringify(obj), { status, headers: { "content-type": "application/json" } })
 
+// ---- credential check ---------------------------------------------------
+// 登录时先校验一次：调用 ai.yun.139.com 的 config/get，token 无效直接报错，
+// 避免「随便填一个 key 也显示已登录」。
+const verified = new Map()
+async function verifyCred(cred) {
+  if (!cred || !cred.authorization) return false
+  const key = cred.authorization
+  if (verified.has(key)) return verified.get(key)
+  const dev = cred.deviceId || ""
+  const clientInfo = `1||1|13.4.2|HUAWEI|DCO-AL00|${dev}||android 12|||||`
+  let ok = false
+  try {
+    const r = await fetch(`https://${HOST}/api/outer/assistant/config/get`, {
+      method: "POST",
+      headers: {
+        "content-type": "application/json",
+        authorization: cred.authorization,
+        "x-yun-api-version": "v1",
+        "x-yun-app-channel": "101",
+        "x-yun-client-info": clientInfo,
+      },
+      body: JSON.stringify({ userId: cred.userId || "", sourceChannel: "101" }),
+      signal: AbortSignal.timeout(15000),
+    })
+    const j = await r.json().catch(() => null)
+    ok = !!(j && (j.success === true || j.code === "0000"))
+  } catch {
+    ok = false
+  }
+  verified.set(key, ok)
+  return ok
+}
 // ---- the OpenCode 1.x plugin -------------------------------------------
 export function makePlugin() {
   return async ({ client } = {}) => {
@@ -198,16 +230,23 @@ export function makePlugin() {
         methods: [
           {
             type: "api",
-            label: "mCloud account (Basic token)",
+            label: "移动云盘 AI（Basic token）",
             prompts: [
               { type: "text", key: "authorization", message: "authorization（Basic ...，来自 App 抓包）" },
               { type: "text", key: "deviceId", message: "deviceId（App 的 x-yun-client-info 里那串）" },
             ],
+            async authorize(input) {
+              const cred = credOfAuth(input)
+              if (!cred || !cred.authorization) throw new Error("请填写 authorization 与 deviceId")
+              if (!(await verifyCred(cred))) throw new Error("授权校验失败：token 无效或已过期")
+              return { type: "api", key: JSON.stringify(cred), metadata: { name: REALM } }
+            },
           },
         ],
         async loader(getAuth) {
           const cred = credOfAuth(await getAuth()) ?? readConfigFile()
           if (!cred || !cred.authorization) return {}
+          if (!(await verifyCred(cred))) return {}
           return {
             baseURL: `https://${HOST}/v1`,
             apiKey: "mcloud",
