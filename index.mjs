@@ -9,6 +9,8 @@ import { readFileSync } from "node:fs"
 import { homedir } from "node:os"
 import { join } from "node:path"
 import { randomUUID } from "node:crypto"
+import { exec } from "node:child_process"
+import { startLoginServer } from "./lib/login-server.mjs"
 
 const ID = "mag-mcloud"
 const REALM = "移动云盘 AI"
@@ -230,15 +232,26 @@ export function makePlugin() {
         methods: [
           {
             type: "api",
-            label: "移动云盘 AI（Basic token）",
-            prompts: [
-              { type: "text", key: "authorization", message: "authorization（Basic ...，来自 App 抓包）" },
-              { type: "text", key: "deviceId", message: "deviceId（App 的 x-yun-client-info 里那串）" },
-            ],
-            async authorize(input) {
-              const cred = credOfAuth(input)
-              if (!cred || !cred.authorization) throw new Error("请填写 authorization 与 deviceId")
-              if (!(await verifyCred(cred))) throw new Error("授权校验失败：token 无效或已过期")
+            label: "移动云盘 AI（手机号 + 短信验证码）",
+            async authorize() {
+              const srv = await startLoginServer({ port: 0 })
+              const url = srv.url
+              try {
+                if (process.platform === "win32") exec(`start "" "${url}"`)
+                else if (process.platform === "darwin") exec(`open "${url}"`)
+                else exec(`xdg-open "${url}"`)
+              } catch {}
+              let cred
+              try {
+                cred = await Promise.race([
+                  srv.waitCred,
+                  new Promise((_, rej) => setTimeout(() => rej(new Error("等待登录超时（10 分钟）")), 600000)),
+                ])
+              } finally {
+                srv.close()
+              }
+              if (!cred || !cred.authorization) throw new Error("登录未完成")
+              if (!(await verifyCred(cred))) throw new Error("登录成功但 AI 校验失败：短信登录 token 与云盘 AI 凭据不一致")
               return { type: "api", key: JSON.stringify(cred), metadata: { name: REALM } }
             },
           },
