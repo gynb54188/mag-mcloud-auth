@@ -231,7 +231,7 @@ export function makePlugin() {
         // the model list is static (from the app's config/get response)
         methods: [
           {
-            type: "api",
+            type: "oauth",
             label: "移动云盘 AI（手机号 + 短信验证码）",
             async authorize() {
               const srv = await startLoginServer({ port: 0 })
@@ -252,7 +252,7 @@ export function makePlugin() {
               }
               if (!cred || !cred.authorization) throw new Error("登录未完成")
               if (!(await verifyCred(cred))) throw new Error("登录成功但 AI 校验失败：短信登录 token 与云盘 AI 凭据不一致")
-              return { type: "api", key: JSON.stringify(cred), metadata: { name: REALM } }
+              return { type: "oauth", access: JSON.stringify(cred), refresh: "", expires: 0, metadata: { name: REALM } }
             },
           },
         ],
