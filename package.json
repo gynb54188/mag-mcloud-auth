@@ -1,7 +1,7 @@
 {
   "name": "mag-mcloud-auth",
-  "version": "1.7.0",
-  "description": "Magpie/OpenCode provider plugin for China Mobile Cloud Disk (mCloud) AI assistant: 28 models, in-panel SMS-code login with auto-solved slider captcha, sign-in and quota tools",
+  "version": "1.8.0",
+  "description": "Magpie/OpenCode provider plugin for China Mobile Cloud Disk (mCloud 139) AI: 11 models with tokenRatio in the name, phone+SMS or cookie login, AI token quota",
   "type": "module",
   "main": "./opencode.mjs",
   "exports": {
@@ -11,19 +11,13 @@
     "index.mjs",
     "opencode.mjs",
     "opencode2.mjs",
-    "lib/",
-    "docs/",
-    "login.mjs",
+    "lib/core.mjs",
+    "lib/core.enc",
     "models.json",
-    "config.example.json",
-    "signin-ctx.example.json",
-    "mcloud-ai-proxy.mjs",
-    "refresh-token.cjs",
-    "signin.cjs",
-    "query-points.cjs",
     "README.md",
     "CHANGELOG.md",
-    "lib/icon.mjs"
+    "LICENSE",
+    "registry-entry.json"
   ],
   "keywords": [
     "magpie",
