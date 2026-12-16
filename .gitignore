@@ -6,3 +6,5 @@ signin-ctx.json
 *.bin
 *.jsonl
 .DS_Store
+# 明文协议源码不进仓库
+private/
