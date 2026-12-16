@@ -1,5 +1,21 @@
 # Changelog
 
+## 1.2.0
+
+**登录方式精简为两条，去掉 CDP 浏览器与 root 依赖。**
+
+- 删除「浏览器登录（CDP 拉 Chrome/Edge）」：依赖本机浏览器路径与调试端口，跨平台不可靠
+- 删除「读模拟器/真机 App 凭据」：需要 root，普通用户用不上
+- 「粘贴 cookie 或 Basic 凭据」改为自动解析（`lib/cookie-parse.mjs`）：
+  - 整段 cookie（含 `authorization=`）→ 自动取出并解出手机号
+  - `Basic ...` 串 → 直接使用
+  - 裸 token + 手机号 → 自动拼成 Basic
+  - 无法识别时给出明确格式提示
+- 短信登录 `authorize` 现在返回 `url: https://yun.139.com/w/#/login`，
+  宿主会提供在手机默认浏览器打开的入口；验证码仍在面板内填写
+- 实测：粘贴 Basic / 粘贴 cookie 均能登录并 chat 200
+
+
 ## 1.1.0
 
 **网页版短信登录链路完整打通（纯 Node，无浏览器）。**
