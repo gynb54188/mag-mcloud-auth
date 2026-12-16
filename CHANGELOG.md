@@ -1,5 +1,23 @@
 # Changelog
 
+## 1.5.0
+
+**短信验证码登录打通到「能真正换出 token」的那一步。**
+
+- 找到网页版真正的登录接口：
+  `POST https://yun.139.com/orchestration/auth-rebuild/permission/v1.0/login`
+  body `{ encryptMsg: AES128ECB({dycPwd, loginStyle:"passSMS", ifOpenAccount:0,
+  verType:1, clientEnv:"3", setCookie:0, account}), clientId:"10701",
+  autoLogin:false, returnToken:true }`
+  → `data.token` / `data.userDomainId`（之前一直取不到 token，是因为只调了 checkSmsCode，
+  它只校验码不下发票据）
+- 修 `x-deviceinfo` 头导致登录接口返回 `9103 输入参数不合法`：该接口不能带这个头，
+  发短信/滑块接口仍需要
+- 面板短信流程改为：`getSmsCode`（滑块+random）→ `permission/login`（passSMS）→
+  自动补 userDomainId → 换 llm key → 落盘缓存
+- 实测：错码返回 `9441 验证码不正确`（说明字段与加密全对，只剩短信额度）
+
+
 ## 1.4.0
 
 - **凭据本地缓存**：登录成功写入 `~/.config/magpie/mcloud-cred.json`。
