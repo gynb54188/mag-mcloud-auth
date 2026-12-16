@@ -1,5 +1,35 @@
 # Changelog
 
+## 1.6.0
+
+**模型倍率（tokenRatio）全链路可见，方便挑最省的那个。**
+
+- 倍率来源：`POST https://ai.yun.139.com/api/llm/apikey/get` 的
+  `data.modelList[].tokenRatio`（无需额外接口）
+- 模型名直接带倍率并按倍率升序：`qwen3.8-Flash（×0.12）` …
+  `GLM-5.2（×8.9）`
+- 额度面板新增一栏「倍率最低的 5 个模型」，直接列出最省的组合
+- 登录后把实时模型表落盘到 `~/.config/magpie/mcloud-models.json`，
+  下次 `config` 阶段（还没登录）也能显示带倍率的模型名
+- `models.json` 用实时数据重建（11 个模型，按倍率升序）
+
+实测倍率表：
+
+| 倍率 | 模型 |
+|---|---|
+| ×0.12 | qwen3.8-Flash |
+| ×0.28 | Seed-2.0-Mini |
+| ×0.43 | qwen3.5-Plus |
+| ×0.84 | qwen3.7-Plus |
+| ×0.96 | Seed-2.0-Lite |
+| ×1.18 | qwen3.6-Plus |
+| ×1.22 | DeepSeek-V4.1-Flash |
+| ×2.12 | DeepSeek-V4-Pro |
+| ×3.18 | qwen3.8-Max |
+| ×4.98 | GLM-5.3 |
+| ×8.9 | GLM-5.2 |
+
+
 ## 1.5.1
 
 - 修「粘贴要输入两次」：`authorize` 返回补上 `accountId`（掩码手机号）。
