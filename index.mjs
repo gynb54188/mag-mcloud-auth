@@ -11,7 +11,7 @@ import { readFileSync, writeFileSync } from "node:fs"
 import { homedir } from "node:os"
 import { join } from "node:path"
 import { sendCode, verifyCode } from "./lib/aas-login.mjs"
-import { openSession, sendSmsViaWeb, checkSmsViaWeb } from "./lib/web-login.mjs"
+import { openSession, sendSmsViaWeb, checkSmsViaWeb, loginBySms } from "./lib/web-login.mjs"
 import { parseCredential, basicOf, phoneOfBasic } from "./lib/cookie-parse.mjs"
 import { fetchAiTokens, buildUsage } from "./lib/quota.mjs"
 import { fetchUserInfo, verifyAiCred } from "./lib/user-info.mjs"
@@ -166,9 +166,10 @@ export function makePlugin() {
                   const entered = String(code || "").trim()
                   let r = { ok: false }
                   if (session) {
-                    const w = await checkSmsViaWeb(phone, entered, session)
+                    // 真正的登录：permission/login + loginStyle=passSMS，token 在这里返回
+                    const w = await loginBySms(phone, entered, session)
                     if (w.ok && w.token) {
-                      r = { ok: true, cred: { authorization: basicOf(phone, w.token), deviceId: "", phone } }
+                      r = { ok: true, cred: { authorization: basicOf(phone, w.token), deviceId: "", phone, userId: w.userDomainId || "" } }
                     } else {
                       r = { ok: false, message: w.message }
                     }
@@ -180,6 +181,7 @@ export function makePlugin() {
                   if (u.ok && u.userDomainId) cred.userId = u.userDomainId
                   const k = await fetchLlmKey(cred)
                   if (!k.ok) return { type: "failed", error: `凭据无效：${k.message || "无法换取 AI key"}` }
+                  saveCred(cred)
                   return { type: "success", ...cred, access: JSON.stringify(cred), refresh: "", expires: 0, credential: cred, accountId: phone }
                 },
               }
