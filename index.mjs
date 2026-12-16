@@ -14,6 +14,7 @@ import { sendCode, verifyCode } from "./lib/aas-login.mjs"
 import { openSession, sendSmsViaWeb, checkSmsViaWeb, loginBySms } from "./lib/web-login.mjs"
 import { parseCredential, basicOf, phoneOfBasic } from "./lib/cookie-parse.mjs"
 import { fetchAiTokens, buildUsage } from "./lib/quota.mjs"
+import { icon } from "./lib/icon.mjs"
 import { fetchUserInfo, verifyAiCred } from "./lib/user-info.mjs"
 import { fetchLlmKey, chatOnce, chatStream, normalizeChat, sortByRatio, ratioLabel } from "./lib/mcloud-api.mjs"
 
@@ -147,6 +148,7 @@ export function makePlugin() {
 
       auth: {
         provider: ID,
+        icon,
         methods: [
           {
             // 面板内短信验证码：发码时可在手机上打开移动云登录页（同一账号），填码即完成
