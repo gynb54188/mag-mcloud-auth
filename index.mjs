@@ -10,7 +10,7 @@ import { homedir } from "node:os"
 import { join } from "node:path"
 import { randomUUID } from "node:crypto"
 import { exec } from "node:child_process"
-import { startLoginServer } from "./lib/login-server.mjs"
+import { sendSmsCode, verifySmsCode } from "./lib/sms-login.mjs"
 
 const ID = "mag-mcloud"
 const REALM = "移动云盘 AI"
@@ -233,26 +233,31 @@ export function makePlugin() {
           {
             type: "oauth",
             label: "移动云盘 AI（手机号 + 短信验证码）",
-            async authorize() {
-              const srv = await startLoginServer({ port: 0 })
-              const url = srv.url
-              try {
-                if (process.platform === "win32") exec(`start "" "${url}"`)
-                else if (process.platform === "darwin") exec(`open "${url}"`)
-                else exec(`xdg-open "${url}"`)
-              } catch {}
-              let cred
-              try {
-                cred = await Promise.race([
-                  srv.waitCred,
-                  new Promise((_, rej) => setTimeout(() => rej(new Error("等待登录超时（10 分钟）")), 600000)),
-                ])
-              } finally {
-                srv.close()
+            prompts: [
+              {
+                type: "text",
+                key: "phone",
+                message: "中国大陆手机号",
+                validate: (v) => (/^1\d{10}$/.test(String(v || "")) ? undefined : "请输入 11 位手机号"),
+              },
+            ],
+            async authorize(inputs) {
+              const phone = String(inputs?.phone || "").trim()
+              if (!/^1\d{10}$/.test(phone)) throw new Error("手机号格式不正确")
+              const sent = await sendSmsCode(phone)
+              if (!sent.ok) throw new Error(sent.message || "验证码发送失败")
+              return {
+                url: "",
+                instructions: "验证码已发送，请在下方输入短信验证码。",
+                method: "code",
+                async callback(code) {
+                  const r = await verifySmsCode(phone, String(code || "").trim())
+                  if (!r.ok) return { type: "failed", error: r.message || "登录失败" }
+                  const cred = r.cred
+                  if (!(await verifyCred(cred))) return { type: "failed", error: "登录成功但 AI 校验失败：短信登录 token 与云盘 AI 凭据不一致" }
+                  return { type: "success", ...cred, access: JSON.stringify(cred), refresh: "", expires: 0, credential: cred, accountId: phone }
+                },
               }
-              if (!cred || !cred.authorization) throw new Error("登录未完成")
-              if (!(await verifyCred(cred))) throw new Error("登录成功但 AI 校验失败：短信登录 token 与云盘 AI 凭据不一致")
-              return { type: "oauth", access: JSON.stringify(cred), refresh: "", expires: 0, metadata: { name: REALM } }
             },
           },
         ],
