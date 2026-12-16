@@ -1,6 +1,6 @@
 {
   "name": "mag-mcloud-auth",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "description": "Magpie/OpenCode provider plugin for China Mobile Cloud Disk (mCloud) AI assistant: 28 models, in-panel SMS-code login with auto-solved slider captcha, sign-in and quota tools",
   "type": "module",
   "main": "./opencode.mjs",
