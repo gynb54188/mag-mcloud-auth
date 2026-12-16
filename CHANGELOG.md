@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.5.0
+
+- 登录链路换成 App 真正用的 AAS tellin 通道（`aas.caiyun.feixin.10086.cn/tellin`）：
+  - `getDyncPasswd.do`（XML，带滑块 `puzzleVerfycode`）发短信
+  - `verifyDyncPasswd.do`（验证码放 `secinfo`）→ `token` / `sessionID` / `expiretime`
+- 面板内完成：`prompts` 只问手机号，`authorize` 返回 `{url:"", method:"code", callback}`
+- 实测：`getDyncPasswd.do` 返回 `<return>0</return><desc>请求成功</desc>`（短信发出）；
+  重复请求返回 `200050437 please retry after 50 seconds`（频率限制，说明链路正确）
+
 ## 0.4.0
 
 - 登录改成**面板内完成**（照 loomy 的做法）：`prompts` 只问手机号，`authorize` 直接发短信，
