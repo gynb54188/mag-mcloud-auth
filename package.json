@@ -1,0 +1,19 @@
+﻿{
+  "name": "mcloud-ai-proxy",
+  "version": "0.1.0",
+  "description": "OpenAI-compatible local proxy for the China Mobile Cloud Disk (中国移动云盘) AI assistant (ai.yun.139.com), plus daily sign-in (AI豆) and quota helpers",
+  "type": "module",
+  "main": "mcloud-ai-proxy.mjs",
+  "bin": {
+    "mcloud-ai-proxy": "mcloud-ai-proxy.mjs"
+  },
+  "scripts": {
+    "start": "node mcloud-ai-proxy.mjs",
+    "token": "node refresh-token.cjs",
+    "signin": "node signin.cjs",
+    "quota": "node query-points.cjs"
+  },
+  "engines": { "node": ">=22" },
+  "keywords": ["mcloud", "ai", "openai-compatible", "opencode", "proxy", "139"],
+  "license": "MIT"
+}

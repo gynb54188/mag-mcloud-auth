@@ -1,0 +1,8 @@
+﻿node_modules/
+config.json
+signin-ctx.json
+*.log
+*.mitm
+*.bin
+*.jsonl
+.DS_Store
