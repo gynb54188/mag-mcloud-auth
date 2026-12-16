@@ -1,4 +1,4 @@
-﻿// Daily sign-in (AI豆) for mCloud 云朵中心 — uses signin-ctx.json captured from the app's webview
+// Daily sign-in (AI豆) for mCloud 云朵中心 — uses signin-ctx.json captured from the app's webview
 const fs = require('fs'), path = require('path')
 const HERE = __dirname
 const ctx = JSON.parse(fs.readFileSync(path.join(HERE, 'signin-ctx.json'), 'utf8'))
