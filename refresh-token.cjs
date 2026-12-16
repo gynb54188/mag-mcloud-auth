@@ -1,4 +1,4 @@
-﻿// Pull fasdk_token from the mCloud app's mmkv via adb and refresh config.json
+// Pull fasdk_token from the mCloud app's mmkv via adb and refresh config.json
 // usage: node refresh-token.cjs [adbSerial]
 const { execFileSync } = require('node:child_process')
 const fs = require('node:fs')
