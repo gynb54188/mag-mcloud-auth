@@ -8,15 +8,17 @@
 //
 // 登录：面板内手机号 + 短信验证码（AAS tellin 通道），拿到的 token 即 App 的 fasdk_token。
 import { readFileSync, writeFileSync } from "node:fs"
+import {
+  fetchLlmKey, chatOnce, chatStream, sortByRatio, ratioLabel,
+  openSession, sendSmsViaWeb, checkSmsViaWeb, loginBySms,
+  sendCode, verifyCode,
+  parseCredential, basicOf, phoneOfBasic,
+  fetchUserInfo, verifyAiCred,
+  fetchAiTokens, buildUsage,
+  icon,
+} from "./lib/core.mjs"
 import { homedir } from "node:os"
 import { join } from "node:path"
-import { sendCode, verifyCode } from "./lib/aas-login.mjs"
-import { openSession, sendSmsViaWeb, checkSmsViaWeb, loginBySms } from "./lib/web-login.mjs"
-import { parseCredential, basicOf, phoneOfBasic } from "./lib/cookie-parse.mjs"
-import { fetchAiTokens, buildUsage } from "./lib/quota.mjs"
-import { icon } from "./lib/icon.mjs"
-import { fetchUserInfo, verifyAiCred } from "./lib/user-info.mjs"
-import { fetchLlmKey, chatOnce, chatStream, normalizeChat, sortByRatio, ratioLabel } from "./lib/mcloud-api.mjs"
 
 const ID = "mag-mcloud"
 const REALM = "移动云盘 AI"
