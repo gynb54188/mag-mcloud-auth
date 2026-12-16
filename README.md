@@ -81,7 +81,7 @@ CHANGELOG.md
 
 1. 插件自动在 `127.0.0.1` 起一个登录页并打开浏览器
 2. 输入手机号 → 发送验证码（滑块由 `puzzleLeft` 解密后自动对齐，无需拖动）
-3. 填短信验证码 → 插件用 `sms/checkSmsCode`（明文 JSON，能拿到可读错误）拿 token，做一次
+3. 填短信验证码 → 插件用 `sms/checkSmsCode`（验证码放 `secinfo` 字段；服务端回 `9441 验证码不正确` 时会自动换几种编码再试）拿 token，做一次
    `ai.yun.139.com/api/outer/assistant/config/get` 校验
 4. 校验通过才写入 OpenCode auth / `mcloud.json`
 
