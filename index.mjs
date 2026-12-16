@@ -109,7 +109,7 @@ export function makePlugin() {
           {
             // 不需要 root、不需要抓包：开浏览器用手机号+短信登录，收割 cookie
             type: "oauth",
-            label: "移动云盘 AI（浏览器登录：手机号 + 短信验证码）",
+            label: "移动云盘 AI（浏览器登录，推荐｜无需 root）",
             async authorize() {
               const r = await browserLogin({ deadlineMs: 600000 })
               try {
@@ -127,7 +127,7 @@ export function makePlugin() {
           {
             // 已 root 的模拟器/真机：直接读 mmkv
             type: "api",
-            label: "移动云盘 AI（从已登录的 App 自动读取，需 root）",
+            label: "移动云盘 AI（读模拟器/真机 App 凭据，需 root）",
             async authorize() {
               const c = readCredFromDevice()
               if (!c.ok) throw new Error(c.message || "读取设备凭据失败")
@@ -141,7 +141,7 @@ export function makePlugin() {
           },
           {
             type: "oauth",
-            label: "移动云盘 AI（手机号 + 短信验证码）",
+            label: "移动云盘 AI（面板内短信验证码，实验性）",
             prompts: [
               {
                 type: "text",
@@ -190,7 +190,7 @@ export function makePlugin() {
           },
           {
             type: "api",
-            label: "移动云盘 AI（手动填 Basic token）",
+            label: "移动云盘 AI（手动粘贴 Basic token）",
             prompts: [
               { type: "text", key: "authorization", message: "authorization（Basic ...）" },
               { type: "text", key: "deviceId", message: "deviceId" },
