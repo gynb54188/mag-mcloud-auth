@@ -1,4 +1,4 @@
-﻿// mCloud AI (ai.yun.139.com) -> OpenAI-compatible local proxy
+// mCloud AI (ai.yun.139.com) -> OpenAI-compatible local proxy
 // usage: node mcloud-ai-proxy.mjs   (reads config.json / models.json next to it)
 import http from 'node:http'
 import { readFileSync } from 'node:fs'
