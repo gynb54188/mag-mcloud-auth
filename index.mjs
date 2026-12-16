@@ -7,12 +7,13 @@
 //        body 标准 OpenAI chat/completions（支持 stream）→ 标准 OpenAI 响应
 //
 // 登录：面板内手机号 + 短信验证码（AAS tellin 通道），拿到的 token 即 App 的 fasdk_token。
-import { readFileSync } from "node:fs"
+import { readFileSync, writeFileSync } from "node:fs"
 import { homedir } from "node:os"
 import { join } from "node:path"
 import { sendCode, verifyCode } from "./lib/aas-login.mjs"
 import { openSession, sendSmsViaWeb, checkSmsViaWeb } from "./lib/web-login.mjs"
-import { parseCredential, basicOf } from "./lib/cookie-parse.mjs"
+import { parseCredential, basicOf, phoneOfBasic } from "./lib/cookie-parse.mjs"
+import { fetchAiTokens, buildUsage } from "./lib/quota.mjs"
 import { fetchUserInfo, verifyAiCred } from "./lib/user-info.mjs"
 import { fetchLlmKey, chatOnce, chatStream, normalizeChat } from "./lib/mcloud-api.mjs"
 
@@ -42,6 +43,7 @@ function readConfigFile() {
     process.env.MCLOUD_CONFIG,
     join(homedir(), ".config", "opencode", "mcloud.json"),
     join(homedir(), ".config", "magpie", "mcloud.json"),
+    join(homedir(), ".config", "magpie", "mcloud-cred.json"),
     process.env.APPDATA ? join(process.env.APPDATA, "opencode", "mcloud.json") : null,
   ].filter(Boolean)
   for (const p of paths) {
@@ -50,6 +52,27 @@ function readConfigFile() {
       if (j && j.authorization) return j
     } catch {}
   }
+  return null
+}
+
+// 凭据本地缓存：验证通过后落盘，避免每次重新粘贴整段 cookie
+const CRED_FILE = join(homedir(), ".config", "magpie", "mcloud-cred.json")
+
+function saveCred(cred) {
+  try {
+    writeFileSync(CRED_FILE, JSON.stringify({ ...cred, savedAt: Date.now() }, null, 2), "utf8")
+  } catch {}
+}
+
+function loadCred() {
+  try {
+    const j = JSON.parse(readFileSync(CRED_FILE, "utf8"))
+    if (j && j.authorization) {
+      // savedAt 只是元信息，不能进凭据本体（否则 key 每次都变，宿主以为换了账号）
+      const { savedAt, ...cred } = j
+      return cred
+    }
+  } catch {}
   return null
 }
 
@@ -170,18 +193,45 @@ export function makePlugin() {
               { type: "text", key: "credential", message: "粘贴浏览器 cookie 或 Basic 凭据（手机号会自动识别）" },
             ],
             async authorize(input) {
-              const parsed = parseCredential(input?.credential, input?.phone)
+              const raw = String(input?.credential || "").trim()
+              // 留空 = 复用上次验证通过的凭据
+              if (!raw) {
+                const cached = loadCred()
+                if (cached) {
+                  const k = await fetchLlmKey(cached)
+                  if (k.ok) {
+                    return { type: "success", key: JSON.stringify(cached), metadata: { name: REALM, phone: cached.phone } }
+                  }
+                }
+                throw new Error("请粘贴浏览器 cookie 或 Basic 凭据")
+              }
+              const parsed = parseCredential(raw, input?.phone)
               if (!parsed.ok) throw new Error(parsed.message || "凭据格式不正确")
               const cred = { authorization: parsed.authorization, deviceId: "", phone: parsed.phone }
               const u = await fetchUserInfo(cred.authorization, cred.deviceId)
               if (u.ok && u.userDomainId) cred.userId = u.userDomainId
               const k = await fetchLlmKey(cred)
               if (!k.ok) throw new Error(`凭据无效：${k.message || "无法换取 AI key"}`)
+              saveCred(cred)
               // magpie 的 credentialOf 要求 type === "success"（"api" 会被当成失败）
               return { type: "success", key: JSON.stringify(cred), metadata: { name: REALM, phone: parsed.phone } }
             },
           },
         ],
+        // 额度：账号面板显示 AI tokens 用量 + 手机号
+        async usage(getAuth) {
+          const cred = credOfAuth(await getAuth()) ?? readConfigFile()
+          if (!cred || !cred.authorization) {
+            return { error: "请先登录移动云盘 AI", windows: [] }
+          }
+          const phone = cred.phone || phoneOfBasic(cred.authorization) || ""
+          const masked = /^1\d{10}$/.test(phone) ? `${phone.slice(0, 3)}****${phone.slice(7)}` : ""
+          const tokens = await fetchAiTokens(cred.authorization)
+          const usage = buildUsage(tokens, { name: masked })
+          if (masked && !usage.user) usage.user = masked
+          return usage
+        },
+
         async loader(getAuth) {
           const cred = credOfAuth(await getAuth()) ?? readConfigFile()
           if (!cred || !cred.authorization) return {}
