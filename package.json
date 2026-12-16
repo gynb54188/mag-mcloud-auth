@@ -1,14 +1,18 @@
 {
   "name": "opencode-mcloud-auth",
-  "version": "0.1.0",
-  "description": "OpenCode provider plugin for China Mobile Cloud Disk (mCloud) AI assistant (AI空间 / 云盘智能体): registers the mCloud AI models and serves chat through the app account's Basic token",
+  "version": "0.2.0",
+  "description": "OpenCode provider plugin for China Mobile Cloud Disk (mCloud) AI assistant: registers 28 mCloud AI models and serves chat through the app account; includes SMS-code login (auto-solved slider captcha), daily AI豆 sign-in and quota tools",
   "type": "module",
   "main": "./opencode.mjs",
   "exports": { ".": "./opencode2.mjs" },
+  "bin": { "mcloud-login": "./login.mjs" },
   "files": [
     "index.mjs",
     "opencode.mjs",
     "opencode2.mjs",
+    "lib/",
+    "docs/",
+    "login.mjs",
     "models.json",
     "config.example.json",
     "signin-ctx.example.json",
@@ -16,9 +20,13 @@
     "refresh-token.cjs",
     "signin.cjs",
     "query-points.cjs",
-    "README.md"
+    "README.md",
+    "CHANGELOG.md"
   ],
-  "keywords": ["opencode", "opencode-plugin", "magpie", "mcloud", "139", "china-mobile", "ai"],
+  "keywords": ["opencode", "opencode-plugin", "magpie", "mcloud", "139", "china-mobile", "ai", "sms-login"],
+  "repository": { "type": "git", "url": "git+https://github.com/gynb54188/opencode-mcloud-auth.git" },
+  "homepage": "https://github.com/gynb54188/opencode-mcloud-auth#readme",
+  "bugs": { "url": "https://github.com/gynb54188/opencode-mcloud-auth/issues" },
   "engines": { "node": ">=20" },
   "license": "MIT"
 }
