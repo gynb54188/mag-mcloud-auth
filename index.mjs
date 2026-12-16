@@ -15,21 +15,40 @@ import { openSession, sendSmsViaWeb, checkSmsViaWeb, loginBySms } from "./lib/we
 import { parseCredential, basicOf, phoneOfBasic } from "./lib/cookie-parse.mjs"
 import { fetchAiTokens, buildUsage } from "./lib/quota.mjs"
 import { fetchUserInfo, verifyAiCred } from "./lib/user-info.mjs"
-import { fetchLlmKey, chatOnce, chatStream, normalizeChat } from "./lib/mcloud-api.mjs"
+import { fetchLlmKey, chatOnce, chatStream, normalizeChat, sortByRatio, ratioLabel } from "./lib/mcloud-api.mjs"
 
 const ID = "mag-mcloud"
 const REALM = "移动云盘 AI"
 const HOST = "ai.yun.139.com"
 const FALLBACK_MODELS = JSON.parse(readFileSync(new URL("./models.json", import.meta.url), "utf8"))
+const MODELS_CACHE = join(homedir(), ".config", "magpie", "mcloud-models.json")
+
+// config 阶段拿不到账号时用磁盘缓存（登录后写入的实时模型表，含倍率）
+function cachedModels() {
+  try {
+    const j = JSON.parse(readFileSync(MODELS_CACHE, "utf8"))
+    if (Array.isArray(j) && j.length) return j
+  } catch {}
+  return null
+}
+
+function saveModels(list) {
+  try {
+    if (Array.isArray(list) && list.length) writeFileSync(MODELS_CACHE, JSON.stringify(list, null, 2), "utf8")
+  } catch {}
+}
 
 function modelsOf(list) {
   const out = {}
   const src = Array.isArray(list) && list.length ? list : FALLBACK_MODELS
-  for (const m of src) {
+  // 按倍率升序，名字里直接带倍率，方便挑最省的
+  for (const m of sortByRatio(src)) {
     const code = m.modelCode || m.code
     if (!code) continue
+    const ratio = ratioLabel(m)
+    const base = m.modelName || m.name || code
     out[code] = {
-      name: m.modelName || m.name || code,
+      name: ratio ? `${base}（${ratio}）` : base,
       limit: { context: Number(m.lengthLimit) || 40000, output: 8192 },
       ...(m.tokenRatio ? { options: { tokenRatio: String(m.tokenRatio) } } : {}),
     }
@@ -115,7 +134,7 @@ export function makePlugin() {
           npm: "@ai-sdk/openai-compatible",
           api: `https://${HOST}/api/llm/102001/v1`,
           ...was,
-          models: { ...modelsOf(null), ...(was.models ?? {}) },
+          models: { ...modelsOf(cachedModels()), ...(was.models ?? {}) },
         }
       },
 
@@ -239,6 +258,19 @@ export function makePlugin() {
           const tokens = await fetchAiTokens(cred.authorization)
           const usage = buildUsage(tokens, { name: masked })
           if (masked && !usage.user) usage.user = masked
+          // 附一张倍率表，直接看出哪个最省
+          const key = await llmKeyOf(cred).catch(() => null)
+          const models = (key && key.ok && key.models) || cachedModels() || FALLBACK_MODELS
+          if (Array.isArray(models) && models.length) {
+            const top = sortByRatio(models).slice(0, 5)
+            usage.windows.push({
+              name: "倍率最低的 5 个模型",
+              used: 0,
+              text: true,
+              aside: true,
+              display: top.map((m) => `${m.modelName} ${ratioLabel(m)}`).join(" · "),
+            })
+          }
           return usage
         },
 
@@ -248,7 +280,10 @@ export function makePlugin() {
 
           const key = await llmKeyOf(cred)
           if (!key.ok) return {}
-          if (key.models && key.models.length) modelList = key.models
+          if (key.models && key.models.length) {
+            modelList = key.models
+            saveModels(key.models)
+          }
 
           return {
             baseURL: `https://${HOST}/api/llm/102001/v1`,
