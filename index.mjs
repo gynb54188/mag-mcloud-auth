@@ -11,6 +11,7 @@ import { readFileSync } from "node:fs"
 import { homedir } from "node:os"
 import { join } from "node:path"
 import { sendCode, verifyCode } from "./lib/aas-login.mjs"
+import { openSession, sendSmsViaWeb, checkSmsViaWeb } from "./lib/web-login.mjs"
 import { fetchUserInfo, verifyAiCred } from "./lib/user-info.mjs"
 import { fetchLlmKey, chatOnce, chatStream, normalizeChat } from "./lib/mcloud-api.mjs"
 import { findDevice, readCredFromDevice } from "./lib/adb-token.mjs"
@@ -153,14 +154,41 @@ export function makePlugin() {
             async authorize(inputs) {
               const phone = String(inputs?.phone || "").trim()
               if (!/^1\d{10}$/.test(phone)) throw new Error("手机号格式不正确")
-              const sent = await sendCode(phone)
+              // 走网页通道（RSA+AES 握手 + mcloud-sign），失败再退回 AAS tellin
+              let session = null
+              let sent
+              try {
+                session = await openSession()
+                sent = await sendSmsViaWeb(phone, session)
+              } catch (e) {
+                sent = { ok: false, message: String((e && e.message) || e) }
+              }
+              if (!sent.ok) {
+                const fallback = await sendCode(phone)
+                if (fallback.ok) sent = fallback
+              }
               if (!sent.ok) throw new Error(sent.message || "验证码发送失败")
               return {
                 url: "",
                 instructions: "验证码已发送，请在下方输入短信验证码。",
                 method: "code",
                 async callback(code) {
-                  const r = await verifyCode(phone, String(code || "").trim())
+                  const entered = String(code || "").trim()
+                  let r = { ok: false }
+                  if (session) {
+                    const w = await checkSmsViaWeb(phone, entered, session)
+                    if (w.ok && w.token) {
+                      const cred0 = {
+                        authorization: "Basic " + Buffer.from(`mobile:${phone}:${w.token}`).toString("base64"),
+                        deviceId: "",
+                        phone,
+                      }
+                      r = { ok: true, cred: cred0 }
+                    } else {
+                      r = { ok: false, message: w.message }
+                    }
+                  }
+                  if (!r.ok) r = await verifyCode(phone, entered)
                   if (!r.ok) {
                     // 短信校验通过但拿不到票据：自动回退到设备读取
                     if (r.needAdb) {
