@@ -142,7 +142,22 @@ export function makePlugin() {
                 method: "code",
                 async callback(code) {
                   const r = await verifyCode(phone, String(code || "").trim())
-                  if (!r.ok) return { type: "failed", error: r.message || "登录失败" }
+                  if (!r.ok) {
+                    // 短信校验通过但拿不到票据：自动回退到设备读取
+                    if (r.needAdb) {
+                      const c = readCredFromDevice()
+                      if (c.ok) {
+                        const cred = { authorization: c.authorization, deviceId: c.deviceId || "", phone: c.phone }
+                        const u = await fetchUserInfo(cred.authorization, cred.deviceId)
+                        if (u.ok && u.userDomainId) cred.userId = u.userDomainId
+                        const k = await fetchLlmKey(cred)
+                        if (k.ok) {
+                          return { type: "success", ...cred, access: JSON.stringify(cred), refresh: "", expires: 0, credential: cred, accountId: phone }
+                        }
+                      }
+                    }
+                    return { type: "failed", error: r.message || "登录失败" }
+                  }
                   const cred = r.cred
                   const u = await fetchUserInfo(cred.authorization, cred.deviceId)
                   if (u.ok && u.userDomainId) cred.userId = u.userDomainId
