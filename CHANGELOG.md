@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.9.0
+
+- 新增**零输入登录**：`移动云盘 AI（从已登录的 App 自动读取）`
+  - 用 adb 从模拟器/真机的 mmkv 直接读 `fasdk_token` + 手机号，无需抓包、无需手输
+  - 自动补 `userDomainId`，并用 `apikey/get` 验证凭据
+- 三种登录方式并存：adb 自动读取 / 手机号+短信 / 手动填 Basic token
+- 实测：adb 读取 → 换 llm key → chat 200（含 usage）
+
+
 ## 0.8.0
 
 **改用真实 OpenAI 兼容接口，不再做 WebSocket 转换。**
