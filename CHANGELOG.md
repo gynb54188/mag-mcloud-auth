@@ -1,5 +1,19 @@
 # Changelog
 
+## 1.4.0
+
+- **凭据本地缓存**：登录成功写入 `~/.config/magpie/mcloud-cred.json`。
+  再次弹窗时输入框留空直接点登录即可复用，不必重复粘贴整段 cookie。
+  缓存里剔除 `savedAt`，保证 `key` 稳定（宿主不会误判成换了账号）。
+- **额度显示**：新增 `auth.usage(getAuth)` 钩子，取 `RHR135`（AI tokens）
+  - `POST https://ypqy.mcloud.139.com/isbo2/openApi/queryAvailableBenefitV2`
+    body `{"account":{"userDomainId":""}}`
+  - 窗口一：`AI tokens（本月）` 显示 `已用 / 总量`，`used` 为百分比
+  - 窗口二：`剩余额度`（text/aside）
+  - `user` 用掩码手机号 `176****5326`
+- 实测：`29,263 / 500,000 tokens`，`剩余 470,737 tokens`，chat 200
+
+
 ## 1.3.1
 
 **修「the sign-in failed」**：magpie 的 `credentialOf()` 第一行就是
