@@ -1,4 +1,4 @@
-﻿{
+{
   "name": "opencode-mcloud-auth",
   "version": "0.1.0",
   "description": "OpenCode provider plugin for China Mobile Cloud Disk (mCloud) AI assistant (AI空间 / 云盘智能体): registers the mCloud AI models and serves chat through the app account's Basic token",
