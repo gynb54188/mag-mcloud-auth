@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.8.0
+
+**改用真实 OpenAI 兼容接口，不再做 WebSocket 转换。**
+
+- `POST https://ai.yun.139.com/api/llm/apikey/get`（`Authorization: Basic mobile:<手机号>:<token>`，
+  `x-yun-api-version: v1`，body `{"channelId":"102001"}`）
+  → `data.apikey` / `data.modelUrl` / `data.modelList[]`（含 tokenRatio 倍率）
+- `POST {modelUrl}`（`Authorization: Bearer <apikey>`）→ 标准 OpenAI `chat/completions`，支持 `stream`
+- 实测：非流式返回含 `usage`；流式为标准 SSE 且以 `[DONE]` 结束；`/models` 返回账号实际可用模型
+- 新增 `lib/mcloud-api.mjs`（key 换取 + chat + 错误规整），`index.mjs` 直接透传，删除 WS 翻译层
+- 保留两条登录方式：面板内「手机号 + 短信验证码」（AAS tellin）与「手动填 Basic token」
+
 ## 0.7.0
 
 - 修 `getUser` 报「用户手机号格式错误」：body 现在带 `{"phoneNumber": <从 token 解出>}`，
