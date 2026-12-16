@@ -75,12 +75,20 @@ CHANGELOG.md
 
 ---
 
-## 🔐 登录（滑块 + 短信验证码）
+## 🔐 登录（手机号 + 短信验证码，不抓包）
+
+在 OpenCode / Magpie 的「供应商」里选中 **移动云盘 AI**，点登录：
+
+1. 插件自动在 `127.0.0.1` 起一个登录页并打开浏览器
+2. 输入手机号 → 发送验证码（滑块由 `puzzleLeft` 解密后自动对齐，无需拖动）
+3. 填短信验证码 → 插件用 `sms/checkSmsCode` 拿 token，做一次
+   `ai.yun.139.com/api/outer/assistant/config/get` 校验
+4. 校验通过才写入 OpenCode auth / `mcloud.json`
+
+命令行等价方式：
 
 ```bash
-node login.mjs
-# 浏览器打开 http://127.0.0.1:8799
-# 输入手机号 → 发送验证码（滑块由 puzzleLeft 解密后自动对齐）→ 填短信码 → 保存
+node login.mjs     # 打开 http://127.0.0.1:8799
 ```
 
 滑块协议（实测）：
@@ -93,10 +101,8 @@ node login.mjs
 
 详见 [`docs/LOGIN.md`](docs/LOGIN.md)。
 
-> 说明：短信登录返回的 `token` 与 App 的 `fasdk_token` 是否等价仍在验证；不一致时用
+> 说明：短信登录返回的 `token` 与 App 的 `fasdk_token` 是否等价仍在验证；若校验不通过，请用
 > `node refresh-token.cjs` 从已登录 App 的 mmkv 取 `fasdk_token`。
-
----
 
 ## 📡 上游协议
 
@@ -139,6 +145,7 @@ wss://ai.yun.139.com/ws/agent/chat?sourceChannel=101&token=<urlencode(Basic ...)
 - 未实现 tools / function-calling
 - 签到依赖 H5 会话，过期需重抓 `signin-ctx.json`
 - 短信登录的 `token` 与 `fasdk_token` 等价性待验证
+- 旧版 OpenCode 若不支持 `authorize`，请用 `node login.mjs` 生成 `mcloud.json`
 
 ## 📄 License
 
