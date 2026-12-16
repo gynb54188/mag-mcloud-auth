@@ -14,6 +14,7 @@ import { sendCode, verifyCode } from "./lib/aas-login.mjs"
 import { fetchUserInfo, verifyAiCred } from "./lib/user-info.mjs"
 import { fetchLlmKey, chatOnce, chatStream, normalizeChat } from "./lib/mcloud-api.mjs"
 import { findDevice, readCredFromDevice } from "./lib/adb-token.mjs"
+import { browserLogin, phoneOfBasic } from "./lib/browser-login.mjs"
 
 const ID = "mag-mcloud"
 const REALM = "移动云盘 AI"
@@ -106,9 +107,27 @@ export function makePlugin() {
         provider: ID,
         methods: [
           {
-            // 最省事的一条：从已连接的模拟器/真机里直接读已登录 App 的凭据
+            // 不需要 root、不需要抓包：开浏览器用手机号+短信登录，收割 cookie
+            type: "oauth",
+            label: "移动云盘 AI（浏览器登录：手机号 + 短信验证码）",
+            async authorize() {
+              const r = await browserLogin({ deadlineMs: 600000 })
+              try {
+                const cred = { authorization: r.authorization, deviceId: "", phone: phoneOfBasic(r.authorization) }
+                const u = await fetchUserInfo(cred.authorization, cred.deviceId)
+                if (u.ok && u.userDomainId) cred.userId = u.userDomainId
+                const k = await fetchLlmKey(cred)
+                if (!k.ok) throw new Error(`凭据无效：${k.message || "无法换取 llm key"}`)
+                return { type: "oauth", access: JSON.stringify(cred), refresh: "", expires: r.expiresMs || 0, credential: cred, accountId: cred.phone || REALM, metadata: { name: REALM } }
+              } finally {
+                await r.close()
+              }
+            },
+          },
+          {
+            // 已 root 的模拟器/真机：直接读 mmkv
             type: "api",
-            label: "移动云盘 AI（从已登录的 App 自动读取）",
+            label: "移动云盘 AI（从已登录的 App 自动读取，需 root）",
             async authorize() {
               const c = readCredFromDevice()
               if (!c.ok) throw new Error(c.message || "读取设备凭据失败")
