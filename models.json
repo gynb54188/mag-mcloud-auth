@@ -1,198 +1,79 @@
 [
- {
-  "code": "blian_deepseek_v32",
-  "name": "DeepSeek-V3.2",
-  "lengthLimit": 40000,
-  "sort": 1,
-  "ability": "V3升级版，稀疏注意力提升长文效率"
- },
- {
-  "code": "blian_qwen38_max",
-  "name": "Qwen3.8-Max",
-  "lengthLimit": 800000,
-  "sort": 1,
-  "ability": "自主规划能力强，适配复杂任务"
- },
- {
-  "code": "huoshan_deepseek_v4_1_flash",
-  "name": "DeepSeek-V4.1-Flash",
-  "lengthLimit": 40000,
-  "sort": 2,
-  "ability": "原生多模态，强推理与项目开发能力出色"
- },
- {
-  "code": "blian_qwen3_prem",
-  "name": "通义qwen3",
-  "lengthLimit": 40000,
-  "sort": 3,
-  "ability": "综合能力均衡，满足日常办公与问答场景"
- },
- {
-  "code": "huoshan_glm_5_3",
-  "name": "GLM-5.3",
-  "lengthLimit": 40000,
-  "sort": 3,
-  "ability": "深度推理能力出众，擅长拆解难题"
- },
- {
-  "code": "blian_qwen38_flash",
-  "name": "Qwen3.8-Flash",
-  "lengthLimit": 800000,
-  "sort": 4,
-  "ability": "轻量高效，适配高频次问答场景"
- },
- {
-  "code": "blian",
-  "name": "通义qwen plus（2.5）",
-  "lengthLimit": 30000,
-  "sort": 5,
-  "ability": "超长上下文，覆盖代码数学推理"
- },
- {
-  "code": "blian_qwen3_max",
-  "name": "通义qwen3-max",
-  "lengthLimit": 40000,
-  "sort": 5,
-  "ability": "旗舰级万亿参数，擅长复杂逻辑推演"
- },
- {
-  "code": "blian_deepseek_v4_pro",
-  "name": "DeepSeek-V4-Pro",
-  "lengthLimit": 40000,
-  "sort": 5,
-  "ability": "深度逻辑推理，复杂任务分析"
- },
- {
-  "code": "blian_deepseek_v4_flash",
-  "name": "DeepSeek-V4-Flash",
-  "lengthLimit": 40000,
-  "sort": 6,
-  "ability": "低延迟推理快，适配日常办公与高频问答"
- },
- {
-  "code": "blian_qwen37_plus",
-  "name": "Qwen3.7-Plus",
-  "lengthLimit": 800000,
-  "sort": 7,
-  "ability": "全域思考，跨模态统一推理"
- },
- {
-  "code": "blian_qwen3_235b",
-  "name": "通义qwen3",
-  "lengthLimit": 40000,
-  "sort": 8,
-  "ability": "原生多模态，深度适配长文本"
- },
- {
-  "code": "blian_qwen36_plus",
-  "name": "Qwen3.6-Plus",
-  "lengthLimit": 800000,
-  "sort": 8,
-  "ability": "自主编程，超长上下文理解"
- },
- {
-  "code": "blian_deepseek_r1",
-  "name": "DeepSeek-R1 满血版",
-  "lengthLimit": 40000,
-  "sort": 9,
-  "ability": "RI最高配，风格贴近人类创作"
- },
- {
-  "code": "huoshan_deepseek_r1",
-  "name": "DeepSeek-R1 满血版(火山)",
-  "lengthLimit": 40000,
-  "sort": 9,
-  "ability": "火山引擎部署，R1满血性能"
- },
- {
-  "code": "blian_qwen35_plus",
-  "name": "Qwen3.5-Plus",
-  "lengthLimit": 800000,
-  "sort": 9,
-  "ability": "原生多模态，超长上下文跨模态理解"
- },
- {
-  "code": "vlm_huoshan_2_0_lite_thinking_vision",
-  "name": "豆包-2.0-Lite",
-  "lengthLimit": 40000,
-  "sort": 10,
-  "ability": "视觉深度思考，跨模态感知"
- },
- {
-  "code": "deepseek_v3_cq",
-  "name": "DeepSeek-V3",
-  "lengthLimit": 40000,
-  "sort": 11,
-  "ability": "深度推理结合高效计算，处理复杂任务"
- },
- {
-  "code": "vlm_huoshan_2_0_mini_thinking_vision",
-  "name": "豆包-2.0-Mini",
-  "lengthLimit": 40000,
-  "sort": 11,
-  "ability": "高性价比，流畅处理对话与简单任务"
- },
- {
-  "code": "moma_glm_5_2",
-  "name": "GLM-5.2",
-  "lengthLimit": 40000,
-  "sort": 12,
-  "ability": "深度推理能力，复杂资料分析到位"
- },
- {
-  "code": "moma_kimi_k3",
-  "name": "Kimi-K3",
-  "lengthLimit": 40000,
-  "sort": 13,
-  "ability": "长文本理解出色，问答总结精准"
- },
- {
-  "code": "moma_kimi_k3_1_pro",
-  "name": "Kimi-K3.1-Pro",
-  "lengthLimit": 40000,
-  "sort": 13,
-  "ability": "复杂任务与专业工作兼备，全能旗舰"
- },
- {
-  "code": "moma_minimax_m3",
-  "name": "MiniMax-M3",
-  "lengthLimit": 40000,
-  "sort": 14,
-  "ability": "问答写作俱佳，日常任务流畅高效"
- },
- {
-  "code": "jiutian",
-  "name": "九天大模型",
-  "lengthLimit": 9000,
-  "sort": 15,
-  "ability": "中国移动自研，行业增强与安全特性"
- },
- {
-  "code": "huawei_deepseek_r1",
-  "name": "DeepSeek-R1 满血版（64K）",
-  "lengthLimit": 40000,
-  "sort": 20,
-  "ability": "64K上下文，满血推理能力"
- },
- {
-  "code": "deepseek_v4_flash_cq",
-  "name": "DeepSeek-V4-Flash（私有化专属）",
-  "lengthLimit": 40000,
-  "sort": 21,
-  "ability": "极速轻量版本，适合高频调用"
- },
- {
-  "code": "glm_51_cq",
-  "name": "GLM-5.1（私有化专属）",
-  "lengthLimit": 40000,
-  "sort": 22,
-  "ability": "擅长复杂逻辑拆解与长文本理解"
- },
- {
-  "code": "deepseek_r1_32b",
-  "name": "DeepSeek-R1 极速版",
-  "lengthLimit": 30000,
-  "sort": 99,
-  "ability": null
- }
+  {
+    "modelCode": "blian_qwen38_flash",
+    "modelName": "qwen3.8-Flash",
+    "ability": "轻量高效，适配高频次问答场景",
+    "iconUrl": "https://yun.mcloud.139.com/aiassistant/static/icon/qwen.svg",
+    "tokenRatio": "0.12"
+  },
+  {
+    "modelCode": "vlm_huoshan_2_0_mini_thinking_vision",
+    "modelName": "Seed-2.0-Mini",
+    "ability": "高性价比，流畅处理对话与简单任务",
+    "iconUrl": "https://yun.mcloud.139.com/aiassistant/static/icon/huoshan.png",
+    "tokenRatio": "0.28"
+  },
+  {
+    "modelCode": "blian_qwen35_plus",
+    "modelName": "qwen3.5-Plus",
+    "ability": "原生多模态，超长上下文跨模态理解",
+    "iconUrl": "https://yun.mcloud.139.com/aiassistant/static/icon/qwen.svg",
+    "tokenRatio": "0.43"
+  },
+  {
+    "modelCode": "blian_qwen37_plus",
+    "modelName": "qwen3.7-Plus",
+    "ability": "全域思考，跨模态统一推理",
+    "iconUrl": "https://yun.mcloud.139.com/aiassistant/static/icon/qwen.svg",
+    "tokenRatio": "0.84"
+  },
+  {
+    "modelCode": "vlm_huoshan_2_0_lite_thinking_vision",
+    "modelName": "Seed-2.0-Lite",
+    "ability": "视觉深度思考，跨模态感知",
+    "iconUrl": "https://yun.mcloud.139.com/aiassistant/static/icon/huoshan.png",
+    "tokenRatio": "0.96"
+  },
+  {
+    "modelCode": "blian_qwen36_plus",
+    "modelName": "qwen3.6-Plus",
+    "ability": "自主编程，超长上下文理解",
+    "iconUrl": "https://yun.mcloud.139.com/aiassistant/static/icon/qwen.svg",
+    "tokenRatio": "1.18"
+  },
+  {
+    "modelCode": "huoshan_deepseek_v4_1_flash",
+    "modelName": "DeepSeek-V4.1-Flash",
+    "ability": "原生多模态，强推理与项目开发能力出色",
+    "iconUrl": "https://yun.mcloud.139.com/aiassistant/static/icon/deepseek.svg",
+    "tokenRatio": "1.22"
+  },
+  {
+    "modelCode": "blian_deepseek_v4_pro",
+    "modelName": "DeepSeek-V4-Pro",
+    "ability": "深度逻辑推理，复杂任务分析",
+    "iconUrl": "https://yun.mcloud.139.com/aiassistant/static/icon/deepseek.svg",
+    "tokenRatio": "2.12"
+  },
+  {
+    "modelCode": "blian_qwen38_max",
+    "modelName": "qwen3.8-Max",
+    "ability": "自主规划能力强，适配复杂任务",
+    "iconUrl": "https://yun.mcloud.139.com/aiassistant/static/icon/qwen.svg",
+    "tokenRatio": "3.18"
+  },
+  {
+    "modelCode": "huoshan_glm_5_3",
+    "modelName": "GLM-5.3",
+    "ability": "深度推理能力出众，擅长拆解难题",
+    "iconUrl": "https://yun.mcloud.139.com/aiassistant/static/icon/0921/zhipu.png",
+    "tokenRatio": "4.98"
+  },
+  {
+    "modelCode": "moma_glm_5_2",
+    "modelName": "GLM-5.2",
+    "ability": "深度推理能力，复杂资料分析到位",
+    "iconUrl": "https://yun.mcloud.139.com/aiassistant/static/icon/0921/zhipu.png",
+    "tokenRatio": "8.9"
+  }
 ]
