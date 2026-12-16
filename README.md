@@ -1,6 +1,6 @@
-# opencode-mcloud-auth
+# mag-mcloud-auth
 
-[![npm](https://img.shields.io/badge/npm-opencode--mcloud--auth-cb3837?logo=npm&logoColor=fff)](https://www.npmjs.com/package/opencode-mcloud-auth)
+[![npm](https://img.shields.io/badge/npm-opencode--mcloud--auth-cb3837?logo=npm&logoColor=fff)](https://www.npmjs.com/package/mag-mcloud-auth)
 [![node](https://img.shields.io/badge/node-%E2%89%A520-339933?logo=node.js&logoColor=fff)](https://nodejs.org)
 [![license](https://img.shields.io/badge/license-MIT-3da639)](LICENSE)
 [![opencode](https://img.shields.io/badge/opencode-plugin-7c3aed)](https://opencode.ai)
@@ -16,7 +16,7 @@
 
 | | |
 |---|---|
-| **Provider 插件** | `mcloud`，OpenAI 兼容 `fetch`，支持流式（SSE） |
+| **Provider 插件** | `mag-mcloud`，OpenAI 兼容 `fetch`，支持流式（SSE） |
 | **28 个模型** | 九天大模型、DeepSeek-V4.1-Flash、Qwen3.8-Max、GLM-5.3、Kimi-K3、MiniMax-M3 … |
 | **短信登录** | `login.mjs` 起本地登录页：手机号 → 滑块（`puzzleLeft` 自动解）→ 短信码 → `mcloud.json` |
 | **免抓包** | 登录后可完全脱离 App；也可用 `refresh-token.cjs` 从已登录 App 的 mmkv 取 token |
@@ -32,8 +32,8 @@
 node login.mjs           # http://127.0.0.1:8799
 
 # 2) 装进 OpenCode
-npm i -g opencode-mcloud-auth
-#   或 opencode 配置： { "plugin": ["opencode-mcloud-auth"] }
+npm i -g mag-mcloud-auth
+#   或 opencode 配置： { "plugin": ["mag-mcloud-auth"] }
 ```
 
 登录成功后凭据写到 `mcloud.json`（`authorization` / `deviceId` / `userId`），插件 `auth.loader` 直接读取；
@@ -44,7 +44,7 @@ npm i -g opencode-mcloud-auth
 ## 🧩 插件结构
 
 ```text
-package.json        name=opencode-mcloud-auth   main=./opencode.mjs   exports["."]=./opencode2.mjs
+package.json        name=mag-mcloud-auth   main=./opencode.mjs   exports["."]=./opencode2.mjs
 opencode.mjs        export { McloudAuthPlugin }
 index.mjs           插件本体：config / provider / auth 三个钩子 + loader -> { baseURL, apiKey, fetch }
 opencode2.mjs       OpenCode 2.x 适配层（来自 magpie-community/plugins，MIT）
@@ -59,7 +59,7 @@ CHANGELOG.md
 
 ```js
 {
-  config(config)              // 注册 config.provider.mcloud（npm=@ai-sdk/openai-compatible + models）
+  config(config)              // 注册 config.provider["mag-mcloud"]（npm=@ai-sdk/openai-compatible + models）
   provider: { id, models() }  // 模型列表
   auth: {
     provider,
