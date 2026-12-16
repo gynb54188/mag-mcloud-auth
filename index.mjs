@@ -19,7 +19,6 @@ import { fetchLlmKey, chatOnce, chatStream, normalizeChat } from "./lib/mcloud-a
 const ID = "mag-mcloud"
 const REALM = "移动云盘 AI"
 const HOST = "ai.yun.139.com"
-const LOGIN_PAGE_URL = "https://yun.139.com/w/#/login"
 const FALLBACK_MODELS = JSON.parse(readFileSync(new URL("./models.json", import.meta.url), "utf8"))
 
 function modelsOf(list) {
@@ -136,8 +135,9 @@ export function makePlugin() {
               }
               if (!sent.ok) throw new Error(sent.message || "验证码发送失败")
               return {
-                url: LOGIN_PAGE_URL,
-                instructions: "验证码已发送。可在此页面或手机默认浏览器里完成登录，然后回来填验证码。",
+                // 纯面板内流程：不跳浏览器，验证码就在这里填
+                url: "",
+                instructions: "验证码已发送，请在下方输入短信验证码。",
                 method: "code",
                 async callback(code) {
                   const entered = String(code || "").trim()
@@ -167,8 +167,7 @@ export function makePlugin() {
             type: "api",
             label: "移动云盘 AI（粘贴 cookie 或 Basic 凭据）",
             prompts: [
-              { type: "text", key: "credential", message: "粘贴浏览器 cookie（含 authorization=）或 Basic 凭据" },
-              { type: "text", key: "phone", message: "手机号（粘贴裸 token 时必填，其余可留空）" },
+              { type: "text", key: "credential", message: "粘贴浏览器 cookie 或 Basic 凭据（手机号会自动识别）" },
             ],
             async authorize(input) {
               const parsed = parseCredential(input?.credential, input?.phone)
