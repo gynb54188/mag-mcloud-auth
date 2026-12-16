@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.7.0
+
+- 修 `getUser` 报「用户手机号格式错误」：body 现在带 `{"phoneNumber": <从 token 解出>}`，
+  `userDomainId` 自动补齐因此真正生效（实测空/错 userId 都能通过 AI 校验）
+- `sendCode` 60 秒内复用上次结果，`200050437` / `200059508` 给出中文提示，不再把原始错误抛到面板
+- `verifyDyncPasswd.do` 容错解析 token 字段，取不到 token 时把原始响应带进错误里便于定位
+
 ## 0.6.0
 
 - 登录后自动补 `userDomainId`：`user/getUser`（同一 Basic token）→ `userDomainId`，
