@@ -22,18 +22,20 @@
     "signin.cjs",
     "query-points.cjs",
     "README.md",
-    "CHANGELOG.md"
+    "CHANGELOG.md",
+    "lib/icon.mjs"
   ],
   "keywords": [
     "magpie",
+    "magpie-plugin",
     "opencode",
     "opencode-plugin",
-    "mag",
     "mcloud",
     "139",
     "china-mobile",
-    "ai",
-    "sms-login"
+    "cloud-disk",
+    "sms-login",
+    "openai-compatible"
   ],
   "repository": {
     "type": "git",
@@ -46,5 +48,14 @@
   "engines": {
     "node": ">=20"
   },
-  "license": "MIT"
+  "license": "MIT",
+  "magpie": {
+    "name": "移动云盘 AI",
+    "icon": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCIgd2lkdGg9IjY0IiBoZWlnaHQ9IjY0Ij48ZGVmcz48bGluZWFyR3JhZGllbnQgaWQ9ImciIHgxPSIwIiB5MT0iMCIgeDI9IjAiIHkyPSIxIj48c3RvcCBvZmZzZXQ9IjAiIHN0b3AtY29sb3I9IiMzYWEwZmYiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiMxNjY4ZDYiLz48L2xpbmVhckdyYWRpZW50PjwvZGVmcz48cmVjdCB3aWR0aD0iNjQiIGhlaWdodD0iNjQiIHJ4PSIxNCIgZmlsbD0idXJsKCNnKSIvPjxwYXRoIGQ9Ik0yMCA0MmgyNGE4IDggMCAwIDAgMS4yLTE1LjkgMTIgMTIgMCAwIDAtMjIuNy0yLjZBOC41IDguNSAwIDAgMCAyMCA0MnoiIGZpbGw9IiNmZmYiIG9wYWNpdHk9Ii45NSIvPjxwYXRoIGQ9Ik0zMiA0NlYzMCIgc3Ryb2tlPSIjMTY2OGQ2IiBzdHJva2Utd2lkdGg9IjQiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPjxwYXRoIGQ9Ik0yNSAzNmw3LTcgNyA3IiBzdHJva2U9IiMxNjY4ZDYiIHN0cm9rZS13aWR0aD0iNCIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIiBmaWxsPSJub25lIi8+PC9zdmc+",
+    "maxConcurrency": 2,
+    "summary": {
+      "en": "China Mobile Cloud Disk (mCloud 139) AI assistant as magpie models: in-panel phone + SMS login, 11 real models with tokenRatio multipliers shown in the name, real AI-token quota, OpenAI-compatible chat.",
+      "zh": "把中国移动云盘（mCloud 139）的 AI 助手接成 magpie 的模型：面板内手机号 + 短信验证码登录，11 个真实模型（名字里带倍率，一眼看出哪个最省），显示真实 AI tokens 额度，OpenAI 兼容对话。"
+    }
+  }
 }
