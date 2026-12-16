@@ -13,6 +13,7 @@ import { join } from "node:path"
 import { sendCode, verifyCode } from "./lib/aas-login.mjs"
 import { fetchUserInfo, verifyAiCred } from "./lib/user-info.mjs"
 import { fetchLlmKey, chatOnce, chatStream, normalizeChat } from "./lib/mcloud-api.mjs"
+import { findDevice, readCredFromDevice } from "./lib/adb-token.mjs"
 
 const ID = "mag-mcloud"
 const REALM = "移动云盘 AI"
@@ -104,6 +105,21 @@ export function makePlugin() {
       auth: {
         provider: ID,
         methods: [
+          {
+            // 最省事的一条：从已连接的模拟器/真机里直接读已登录 App 的凭据
+            type: "api",
+            label: "移动云盘 AI（从已登录的 App 自动读取）",
+            async authorize() {
+              const c = readCredFromDevice()
+              if (!c.ok) throw new Error(c.message || "读取设备凭据失败")
+              const cred = { authorization: c.authorization, deviceId: c.deviceId || "", phone: c.phone }
+              const u = await fetchUserInfo(cred.authorization, cred.deviceId)
+              if (u.ok && u.userDomainId) cred.userId = u.userDomainId
+              const k = await fetchLlmKey(cred)
+              if (!k.ok) throw new Error(`凭据无效：${k.message || "无法换取 llm key"}`)
+              return { type: "api", key: JSON.stringify(cred), metadata: { name: REALM, phone: c.phone } }
+            },
+          },
           {
             type: "oauth",
             label: "移动云盘 AI（手机号 + 短信验证码）",
