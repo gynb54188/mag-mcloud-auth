@@ -202,7 +202,8 @@ export function makePlugin() {
                 if (cached) {
                   const k = await fetchLlmKey(cached)
                   if (k.ok) {
-                    return { type: "success", key: JSON.stringify(cached), metadata: { name: REALM, phone: cached.phone } }
+                    const m = /^1\d{10}$/.test(cached.phone || "") ? `${cached.phone.slice(0, 3)}****${cached.phone.slice(7)}` : (cached.phone || REALM)
+                    return { type: "success", key: JSON.stringify(cached), accountId: m, metadata: { name: m, phone: cached.phone } }
                   }
                 }
                 throw new Error("请粘贴浏览器 cookie 或 Basic 凭据")
@@ -215,8 +216,15 @@ export function makePlugin() {
               const k = await fetchLlmKey(cred)
               if (!k.ok) throw new Error(`凭据无效：${k.message || "无法换取 AI key"}`)
               saveCred(cred)
-              // magpie 的 credentialOf 要求 type === "success"（"api" 会被当成失败）
-              return { type: "success", key: JSON.stringify(cred), metadata: { name: REALM, phone: parsed.phone } }
+              const masked = /^1\d{10}$/.test(parsed.phone) ? `${parsed.phone.slice(0, 3)}****${parsed.phone.slice(7)}` : parsed.phone
+              // magpie 的 credentialOf 要求 type === "success"（"api" 会被当成失败）；
+              // accountId 决定面板上的账号名，缺了会反复要求登录
+              return {
+                type: "success",
+                key: JSON.stringify(cred),
+                accountId: masked || REALM,
+                metadata: { name: masked || REALM, phone: parsed.phone },
+              }
             },
           },
         ],
