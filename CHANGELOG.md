@@ -1,5 +1,29 @@
 # Changelog
 
+## 1.9.0 —— 短信登录真正打通
+
+**根因**：`permission/login` 返回两个票，之前取错了。
+
+| 字段 | 格式 | 换 AI key |
+|---|---|---|
+| `token` | 40~280 字符 base64（2FA 票据）| `01000003 令牌失效` |
+| `authToken` | `lfNtFMuM\|1\|RCS\|1800070556630\|kjVdEifD...` | `0000` 成功，拿到 key + 11 个模型 |
+
+AI 网关只认 `authToken` 这种 RCS 票（和 App 里的 `fasdk_token` 同一格式）。
+`loginBySms` 现在优先取 `authToken`，并把 `isRcs`、`twoFactor`、`deviceid`、
+`expiretime` 一并返回。
+
+实测：
+
+```
+loginBySms('497234')      -> ok，authToken = lfNtFMuM|1|RCS|1800070556630|...
+                          userDomainId = 1124041092294604570
+apikey/get + pc: 前缀      -> 0000 请求成功，key j8V0PtvzV9Z1，11 个模型
+chat/completions          -> 200 "好的"
+usage                     -> 176****8975 | 1,154 / 500,000 tokens
+```
+
+
 ## 1.8.0
 
 - **改成半开源**：`lib/` 下的明文协议模块（captcha / aas-login / web-login / cookie-parse /
